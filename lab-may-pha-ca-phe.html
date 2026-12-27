@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô Phỏng 3D - Máy Pha Cà Phê Tự Động</title>
+
+    <!-- Font chữ hỗ trợ tiếng Việt sắc nét -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js r128 & OrbitControls qua CDN ổn định -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Be Vietnam Pro', sans-serif;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #eef2f7 0%, #dfe7f0 100%);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Lớp nhãn 3D nổi sắc nét */
+        #labels-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .label-3d {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.84);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: #f8fafc;
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+            transition: background-color 0.25s, border-color 0.25s, opacity 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .label-3d .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #94a3b8;
+            flex-shrink: 0;
+            transition: background-color 0.25s, box-shadow 0.25s;
+        }
+
+        .label-3d.active {
+            background: rgba(15, 118, 110, 0.94);
+            border-color: #5eead4;
+            box-shadow: 0 0 14px rgba(20, 184, 166, 0.45);
+        }
+
+        .label-3d.active .dot {
+            background: #5eead4;
+            box-shadow: 0 0 8px #5eead4;
+        }
+
+        .label-3d.error-red {
+            background: rgba(185, 28, 28, 0.95);
+            border-color: #fca5a5;
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.55);
+        }
+
+        .label-3d.error-red .dot {
+            background: #fecaca;
+            box-shadow: 0 0 8px #fff;
+        }
+
+        .label-3d.error-yellow {
+            background: rgba(180, 83, 9, 0.95);
+            border-color: #fde047;
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
+        }
+
+        .label-3d.error-yellow .dot {
+            background: #fef08a;
+            box-shadow: 0 0 8px #fff;
+        }
+
+        /* Bảng điều khiển hiện đại kiểu kính mờ */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 14px 35px rgba(15, 23, 42, 0.12);
+        }
+
+        /* Thanh cuộn tinh gọn */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 999px;
+        }
+
+        /* Nút gạt công tắc nguồn */
+        .power-switch {
+            position: relative;
+            width: 56px;
+            height: 30px;
+            border-radius: 999px;
+            transition: background-color 0.25s ease;
+            cursor: pointer;
+        }
+        .power-switch-knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .power-switch.on .power-switch-knob {
+            transform: translateX(26px);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+        .animate-blink {
+            animation: pulseGlow 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Vùng dựng hình WebGL Three.js -->
+    <div id="canvas-container"></div>
+
+    <!-- Lớp nhãn bộ phận gắn theo tọa độ 3D -->
+    <div id="labels-layer"></div>
+
+    <!-- Thanh tiêu đề & công cụ góc trên bên trái -->
+    <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 max-w-[calc(100vw-80px)] sm:max-w-md pointer-events-auto">
+        <div class="glass-panel rounded-2xl px-4 py-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-700 to-stone-900 flex items-center justify-center text-white shadow-md shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight truncate">
+                        Máy Pha Cà Phê Tự Động 3D
+                    </h1>
+                    <p class="text-[11px] text-slate-500 font-medium truncate">
+                        Mô phỏng kỹ thuật • Điều khiển quy trình tự động
+                    </p>
+                </div>
+            </div>
+
+            <!-- Các nút tiện ích góc nhìn -->
+            <div class="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2.5 border-t border-slate-200/70">
+                <button id="btn-toggle-labels" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-white hover:bg-slate-700 transition flex items-center gap-1.5">
+                    <span>🏷️</span> <span>Ẩn nhãn</span>
+                </button>
+                <button id="btn-toggle-shell" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+                    <span>🔍</span> <span>Vỏ: Trong suốt</span>
+                </button>
+                <button id="btn-reset-cam" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+                    <span>🎥</span> <span>Góc chuẩn</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thanh tiến trình 5 bước & hướng dẫn chuột góc dưới trái -->
+    <div class="fixed bottom-3 left-3 z-20 hidden md:flex flex-col gap-2 pointer-events-auto">
+        <div class="glass-panel rounded-2xl px-3.5 py-2.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tiến trình chu trình pha</div>
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold" id="step-tracker">
+                <span data-step="1" class="step-pill px-2 py-1 rounded-lg bg-slate-100 text-slate-500 transition">1. Kiểm tra</span>
+                <span class="text-slate-300">→</span>
+                <span data-step="2" class="step-pill px-2 py-1 rounded-lg bg-slate-100 text-slate-500 transition">2. Cấp liệu</span>
+                <span class="text-slate-300">→</span>
+                <span data-step="3" class="step-pill px-2 py-1 rounded-lg bg-slate-100 text-slate-500 transition">3. Khuấy</span>
+                <span class="text-slate-300">→</span>
+                <span data-step="4" class="step-pill px-2 py-1 rounded-lg bg-slate-100 text-slate-500 transition">4. Xả ra ly</span>
+                <span class="text-slate-300">→</span>
+                <span data-step="5" class="step-pill px-2 py-1 rounded-lg bg-slate-100 text-slate-500 transition">5. Hoàn tất</span>
+            </div>
+        </div>
+        <div class="text-[11px] text-slate-600 bg-white/75 backdrop-blur px-3 py-1.5 rounded-xl border border-white/80 shadow-sm w-fit">
+            🖱️ Kéo trái: Xoay 360° &nbsp;•&nbsp; Cuộn: Phóng to/thu nhỏ &nbsp;•&nbsp; Kéo phải: Di chuyển
+        </div>
+    </div>
+
+    <!-- Nút thu gọn / mở bảng điều khiển trên thiết bị nhỏ -->
+    <button id="btn-mobile-panel" class="fixed top-3 right-3 z-30 sm:hidden glass-panel rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 shadow-lg">
+        ⚙️ Điều khiển
+    </button>
+
+    <!-- Bảng điều khiển tương tác (góc phải màn hình) -->
+    <aside id="control-panel" class="fixed top-14 sm:top-3 right-3 z-20 w-[calc(100vw-24px)] sm:w-[340px] max-h-[calc(100vh-72px)] sm:max-h-[calc(100vh-24px)] overflow-y-auto custom-scroll glass-panel rounded-2xl p-4 flex flex-col gap-3.5 transition-all duration-300">
+
+        <!-- Trạng thái hiện tại -->
+        <div id="status-card" class="rounded-xl p-3 bg-slate-100 border border-slate-200 transition-colors">
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Trạng thái hiện tại</span>
+                <span id="status-badge" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="status-badge-text">TẮT</span>
+                </span>
+            </div>
+            <div id="status-text" class="text-sm font-bold text-slate-700 leading-snug">
+                Đang tắt nguồn
+            </div>
+            <div id="status-subtext" class="text-[11px] text-slate-500 mt-0.5">
+                Bật công tắc nguồn để vận hành máy.
+            </div>
+        </div>
+
+        <!-- 1. Công tắc nguồn ON/OFF -->
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50/90 border border-slate-200/80">
+            <div>
+                <div class="text-xs font-bold text-slate-800">Công tắc nguồn (ON / OFF)</div>
+                <div id="power-desc" class="text-[11px] text-slate-500">Mặc định: Đang tắt (OFF)</div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="power-label" class="text-xs font-bold text-slate-400">OFF</span>
+                <button id="btn-power" type="button" aria-label="Công tắc nguồn" class="power-switch bg-slate-300">
+                    <span class="power-switch-knob"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. Công tắc 3 trạng thái: Cà phê đen / TẮT / Cà phê sữa -->
+        <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-700">Chế độ pha (3 trạng thái)</label>
+                <span id="mode-readout" class="text-[11px] font-semibold text-slate-500">TẮT</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-200/75 rounded-xl">
+                <button data-mode="black" class="mode-btn py-2 px-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white/60 transition">
+                    Cà phê đen
+                </button>
+                <button data-mode="off" class="mode-btn py-2 px-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 shadow-sm transition">
+                    TẮT
+                </button>
+                <button data-mode="milk" class="mode-btn py-2 px-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white/60 transition">
+                    Cà phê sữa
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. Công tắc 2 trạng thái: BÌNH THƯỜNG / ÍT NGỌT -->
+        <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-700">Mức đường (2 trạng thái)</label>
+                <span id="sweet-readout" class="text-[11px] font-semibold text-amber-700">BÌNH THƯỜNG (15g)</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-200/75 rounded-xl">
+                <button data-sweet="normal" class="sweet-btn py-2 px-2 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm transition">
+                    BÌNH THƯỜNG
+                </button>
+                <button data-sweet="less" class="sweet-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white/60 transition">
+                    ÍT NGỌT
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. Giả lập cảm biến phát hiện ly -->
+        <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Cảm biến phát hiện ly</span>
+                <span id="cup-sensor-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-700">
+                    Chưa có ly
+                </span>
+            </div>
+            <button id="btn-toggle-cup" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white shadow-sm transition flex items-center justify-center gap-2">
+                <span>☕</span>
+                <span id="btn-cup-text">Đặt ly vào khay lấy cà phê</span>
+            </button>
+        </div>
+
+        <!-- 5. Mức nguyên liệu (Sữa & Đường) -->
+        <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 flex flex-col gap-3">
+            <div class="text-xs font-bold text-slate-700">Giả lập mức nguyên liệu</div>
+
+            <!-- Mức sữa -->
+            <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-600 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+                        Bình sữa (Đèn báo đỏ)
+                    </span>
+                    <span id="milk-status-text" class="font-bold text-emerald-600">Đủ (85%)</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button data-milk="ok" class="milk-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+                        Đủ sữa
+                    </button>
+                    <button data-milk="low" class="milk-btn py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-red-50 transition">
+                        Không đủ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mức đường -->
+            <div class="flex flex-col gap-1.5 pt-2 border-t border-slate-200/70">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-slate-600 flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+                        Phễu đường (Đèn báo vàng)
+                    </span>
+                    <span id="sugar-status-text" class="font-bold text-emerald-600">Đủ (85%)</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button data-sugar="ok" class="sugar-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+                        Đủ đường
+                    </button>
+                    <button data-sugar="low" class="sugar-btn py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-amber-50 transition">
+                        Không đủ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Nút Chạy / Reset chu trình -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-start" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white shadow-md transition flex items-center justify-center gap-1.5">
+                <span>▶</span> <span>Chạy chu trình</span>
+            </button>
+            <button id="btn-reset" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-800 active:scale-[0.98] text-white shadow-md transition flex items-center justify-center gap-1.5">
+                <span>↺</span> <span>Reset</span>
+            </button>
+        </div>
+    </aside>
+
+    <script>
+        /* =========================================================================
+           MÔ PHỎNG 3D MÁY PHA CÀ PHÊ TỰ ĐỘNG - THREE.JS + ORBITCONTROLS
+           Tác giả: Hệ thống Mô phỏng Kỹ thuật 3D
+           ========================================================================= */
+
+        // -------------------------------------------------------------------------
+        // 1. TRẠNG THÁI HỆ THỐNG (STATE MANAGEMENT)
+        // -------------------------------------------------------------------------
+        const appState = {
+            power: false,              // Mặc định OFF
+            mode: 'off',               // 'black' | 'off' | 'milk'
+            sweetness: 'normal',       // 'normal' | 'less'
+            cupPresent: false,         // Cảm biến ly: mặc định chưa đặt ly
+            milkOk: true,              // Mức sữa đủ / không đủ
+            sugarOk: true,             // Mức đường đủ / không đủ
+
+            // Máy trạng thái (Finite State Machine)
+            phase: 'OFF',              // 'OFF', 'IDLE', 'CHECKING', 'FEED_COFFEE', 'FEED_MILK', 'FEED_SUGAR', 'MIXING', 'WAIT_CUP', 'DISPENSING', 'DONE', 'ERROR_MILK', 'ERROR_SUGAR', 'ERROR_BOTH'
+            phaseTimer: 0,
+            activeModeSnapshot: 'off',
+            activeSweetSnapshot: 'normal',
+
+            // Thể tích & hòa trộn (0.0 -> 1.0)
+            tankLevel: 0,
+            cupLevel: 0,
+            mixColorProgress: 0,       // 0 = cà phê đen, 1 = cà phê sữa đã trộn đều
+            tankIsMilkRecipe: false,
+
+            // Tùy chọn hiển thị
+            showLabels: true,
+            shellMode: 0               // 0 = trong suốt, 1 = bán trong suốt, 2 = ẩn vỏ
+        };
+
+        // Tham chiếu toàn cục Three.js
+        let scene, camera, renderer, controls;
+        const clock = new THREE.Clock();
+
+        // Lưu trữ các bộ phận 3D để điều khiển hoạt ảnh
+        const parts = {
+            shellPanels: [],
+            contrastBackplate: null,
+            milkLiquid: null,
+            sugarPile: null,
+            tankLiquid: null,
+            tankFoam: null,
+            cupGroup: null,
+            cupLiquid: null,
+            impellerGroup: null,
+            coffeePumpLed: null,
+            coffeePumpBody: null,
+            milkPumpRotor: null,
+            milkPumpLed: null,
+            sugarValveGate: null,
+            sugarValveLed: null,
+            dispenseValveLever: null,
+            dispenseValveLed: null,
+            redLampMesh: null,
+            redLampCore: null,
+            redLampHalo: null,
+            redLampLight: null,
+            yellowLampMesh: null,
+            yellowLampCore: null,
+            yellowLampHalo: null,
+            yellowLampLight: null,
+            sensorBeam: null,
+            sensorHitDot: null,
+            sensorLed: null,
+            // Mặt điều khiển 3D phía trước máy
+            fpPowerKnob: null,
+            fpPowerLed: null,
+            fpModeKnob: null,
+            fpSweetKnob: null,
+            fpRunLed: null,
+            // Dòng chảy & hạt
+            coffeeStream: null,
+            coffeeStreamCurve: null,
+            coffeeDrops: [],
+            milkStream: null,
+            milkStreamCurve: null,
+            milkFlowDrops: [],
+            milkSplashRing: null,
+            sugarStreamCore: null,
+            dispenseStream: null,
+            sugarParticles: [],
+            bubbleParticles: [],
+            steamParticles: []
+        };
+
+        // Danh sách nhãn 3D bám theo tọa độ không gian
+        const labels3D = [];
+
+        // Màu chất lỏng cà phê đen & cà phê sữa
+        const COLOR_BLACK_COFFEE = new THREE.Color(0x281106);
+        const COLOR_MILK_COFFEE = new THREE.Color(0x9a6539);
+        const COLOR_TEMP_LIQUID = new THREE.Color();
+
+        // -------------------------------------------------------------------------
+        // 2. CÁC HÀM TẠO TEXTURE & CỤM CHI TIẾT KỸ THUẬT
+        // -------------------------------------------------------------------------
+
+        // Tạo vạch chia dung tích (50ml - 200ml) dán lên hộp trộn trong suốt
+        function createScaleMarkingsTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, 256, 256);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.font = 'bold 16px sans-serif';
+
+            const marks = [
+                { y: 210, label: '50ml' },
+                { y: 165, label: '100ml' },
+                { y: 120, label: '150ml' },
+                { y: 75,  label: '200ml' }
+            ];
+            marks.forEach(m => {
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(105, m.y);
+                ctx.lineTo(144, m.y);
+                ctx.stroke();
+                ctx.fillText(m.label, 150, m.y + 5);
+            });
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // Tạo vân tinh thể hạt đường cát chân thực cho phễu chứa đường
+        function createSugarTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#f8f5eb';
+            ctx.fillRect(0, 0, 256, 256);
+
+            for (let i = 0; i < 4200; i++) {
+                const x = Math.random() * 256;
+                const y = Math.random() * 256;
+                const size = 1 + Math.random() * 2.2;
+                const r = Math.random();
+                if (r < 0.45) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                } else if (r < 0.8) {
+                    ctx.fillStyle = 'rgba(218, 210, 192, 0.65)';
+                } else {
+                    ctx.fillStyle = 'rgba(180, 172, 155, 0.45)';
+                }
+                ctx.fillRect(x, y, size, size);
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(2, 2);
+            return tex;
+        }
+
+        // Tạo texture nhãn chữ cho bảng điều khiển 3D mặt trước máy
+        function createFrontPanelTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, 512, 256);
+
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(8, 8, 496, 240);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('BẢNG ĐIỀU KHIỂN MẶT MÁY', 256, 40);
+
+            ctx.font = 'bold 17px sans-serif';
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('NGUỒN', 95, 224);
+            ctx.fillText('ĐEN / TẮT / SỮA', 256, 224);
+            ctx.fillText('MỨC ĐƯỜNG', 420, 224);
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // Tạo hào quang mềm (Glow Sprite) cho đèn cảnh báo đỏ & vàng
+        function createGlowTexture(innerColor, midColor) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+            grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+            grad.addColorStop(0.22, innerColor);
+            grad.addColorStop(0.55, midColor);
+            grad.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 128, 128);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // Dựng cụm đèn cảnh báo công nghiệp: chân đế, chóa inox, lõi LED, chụp kính Fresnel & hào quang
+        function createIndustrialWarningLamp(domeColor, emissiveHex, glowInner, glowMid, darkFrameMat, steelMat) {
+            const group = new THREE.Group();
+
+            // Chân đế đen & vòng kim loại cố định
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.16, 20), darkFrameMat);
+            base.position.y = 0.08;
+            group.add(base);
+
+            const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.06, 20), steelMat);
+            collar.position.y = 0.18;
+            group.add(collar);
+
+            // Chóa phản xạ kim loại ở đáy chụp đèn
+            const reflector = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.14, 0.08, 0.08, 18),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.95, roughness: 0.1 })
+            );
+            reflector.position.y = 0.23;
+            group.add(reflector);
+
+            // Lõi bóng LED siêu sáng bên trong
+            const coreMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.075, 0.075, 0.22, 16),
+                new THREE.MeshStandardMaterial({
+                    color: 0xffffff,
+                    emissive: emissiveHex,
+                    emissiveIntensity: 0.12,
+                    roughness: 0.1
+                })
+            );
+            coreMesh.position.y = 0.34;
+            group.add(coreMesh);
+
+            // Chụp đèn kính màu dạng vòm công nghiệp
+            const domeMat = new THREE.MeshPhysicalMaterial({
+                color: domeColor,
+                emissive: emissiveHex,
+                emissiveIntensity: 0.08,
+                roughness: 0.14,
+                metalness: 0.05,
+                transparent: true,
+                opacity: 0.82
+            });
+
+            const domeCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.24, 24), domeMat);
+            domeCyl.position.y = 0.33;
+            group.add(domeCyl);
+
+            const domeTop = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), domeMat);
+            domeTop.position.y = 0.45;
+            group.add(domeTop);
+
+            // Các vòng gân Fresnel quanh chụp đèn
+            const ringMat = new THREE.MeshStandardMaterial({
+                color: domeColor,
+                emissive: emissiveHex,
+                emissiveIntensity: 0.06,
+                transparent: true,
+                opacity: 0.65,
+                roughness: 0.2
+            });
+            [0.26, 0.33, 0.40].forEach(ry => {
+                const fresnelRing = new THREE.Mesh(new THREE.TorusGeometry(0.172, 0.012, 8, 24), ringMat);
+                fresnelRing.rotation.x = Math.PI / 2;
+                fresnelRing.position.y = ry;
+                group.add(fresnelRing);
+            });
+
+            // Quầng hào quang (Halo Sprite)
+            const haloMat = new THREE.SpriteMaterial({
+                map: createGlowTexture(glowInner, glowMid),
+                transparent: true,
+                opacity: 0,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            const haloSprite = new THREE.Sprite(haloMat);
+            haloSprite.position.y = 0.38;
+            haloSprite.scale.set(1.25, 1.25, 1);
+            group.add(haloSprite);
+
+            // Nguồn sáng chiếu ra các bộ phận lân cận
+            const light = new THREE.PointLight(emissiveHex, 0, 6.2);
+            light.position.set(0, 0.48, 0.18);
+            group.add(light);
+
+            return { group, domeMesh: domeCyl, coreMesh, haloSprite, light };
+        }
+
+        // -------------------------------------------------------------------------
+        // 3. KHỞI TẠO KHÔNG GIAN THREE.JS, ÁNH SÁNG STUDIO & MÔ HÌNH MÁY
+        // -------------------------------------------------------------------------
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xe9eff5);
+            scene.fog = new THREE.Fog(0xe9eff5, 16, 36);
+
+            camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(4.8, 4.9, 9.6);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            container.appendChild(renderer.domElement);
+
+            // Điều khiển xoay 360 độ + phóng to/thu nhỏ mượt mà
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.target.set(0.3, 3.1, 0);
+            controls.minDistance = 4.2;
+            controls.maxDistance = 18.0;
+            controls.maxPolarAngle = Math.PI * 0.49;
+
+            // Hệ thống ánh sáng Studio rõ nét
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.85);
+            hemiLight.position.set(0, 14, 0);
+            scene.add(hemiLight);
+
+            const keyLight = new THREE.DirectionalLight(0xfffcf5, 0.95);
+            keyLight.position.set(7, 12, 8);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 2048;
+            keyLight.shadow.mapSize.height = 2048;
+            keyLight.shadow.camera.near = 2;
+            keyLight.shadow.camera.far = 28;
+            keyLight.shadow.camera.left = -8;
+            keyLight.shadow.camera.right = 8;
+            keyLight.shadow.camera.top = 10;
+            keyLight.shadow.camera.bottom = -4;
+            keyLight.shadow.bias = -0.0005;
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.45);
+            fillLight.position.set(-8, 6, 4);
+            scene.add(fillLight);
+
+            const rimLight = new THREE.DirectionalLight(0xffffff, 0.38);
+            rimLight.position.set(0, 7, -9);
+            scene.add(rimLight);
+
+            buildEnvironment();
+            buildMachine();
+            setupLabels();
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        // Dựng mặt bàn sáng màu & lưới kỹ thuật nhẹ
+        function buildEnvironment() {
+            const tableGeo = new THREE.BoxGeometry(22, 0.5, 16);
+            const tableMat = new THREE.MeshStandardMaterial({
+                color: 0xf8fafc,
+                roughness: 0.45,
+                metalness: 0.04
+            });
+            const table = new THREE.Mesh(tableGeo, tableMat);
+            table.position.set(0, -0.25, 0);
+            table.receiveShadow = true;
+            scene.add(table);
+
+            const grid = new THREE.GridHelper(18, 24, 0xcbd5e1, 0xe2e8f0);
+            grid.position.y = 0.004;
+            scene.add(grid);
+        }
+
+        // Dựng toàn bộ mô hình 3D Máy pha cà phê tự động
+        function buildMachine() {
+            const machine = new THREE.Group();
+            scene.add(machine);
+
+            // Vật liệu dùng chung
+            const darkFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.55 });
+            const steelMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.25, metalness: 0.85 });
+            const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.75 });
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.28,
+                roughness: 0.1,
+                metalness: 0.05,
+                depthWrite: false
+            });
+            const pipeMat = new THREE.MeshPhysicalMaterial({
+                color: 0xdbeafe,
+                transparent: true,
+                opacity: 0.32,
+                roughness: 0.15,
+                depthWrite: false
+            });
+            const shellMat = new THREE.MeshPhysicalMaterial({
+                color: 0xe2f0ff,
+                transparent: true,
+                opacity: 0.14,
+                roughness: 0.08,
+                metalness: 0.05,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+
+            // Hàm tiện ích thêm tấm vỏ trong suốt vào khung máy
+            function addShellPanel(w, h, d, x, y, z) {
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), shellMat);
+                panel.position.set(x, y, z);
+                machine.add(panel);
+                parts.shellPanels.push(panel);
+                return panel;
+            }
+
+            // ---------------------------------------------------------
+            // A. KHUNG MÁY & VỎ TRONG SUỐT
+            // ---------------------------------------------------------
+            // Chân đế chính
+            const baseSlab = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.45, 3.45), darkFrameMat);
+            baseSlab.position.set(0, 0.225, 0);
+            baseSlab.castShadow = true;
+            baseSlab.receiveShadow = true;
+            machine.add(baseSlab);
+
+            // 4 trụ góc khung máy
+            const pillarGeo = new THREE.BoxGeometry(0.14, 6.0, 0.14);
+            [
+                [-2.62, 3.45, -1.58],
+                [ 2.62, 3.45, -1.58],
+                [-2.62, 3.45,  1.62],
+                [ 2.62, 3.45,  1.62]
+            ].forEach(([x, y, z]) => {
+                const pillar = new THREE.Mesh(pillarGeo, darkFrameMat);
+                pillar.position.set(x, y, z);
+                pillar.castShadow = true;
+                machine.add(pillar);
+            });
+
+            // Thanh giằng nóc khung
+            const topBarFront = new THREE.Mesh(new THREE.BoxGeometry(5.38, 0.14, 0.14), darkFrameMat);
+            topBarFront.position.set(0, 6.45, 1.62);
+            machine.add(topBarFront);
+
+            const topBarBack = new THREE.Mesh(new THREE.BoxGeometry(5.38, 0.14, 0.14), darkFrameMat);
+            topBarBack.position.set(0, 6.45, -1.58);
+            machine.add(topBarBack);
+
+            const topBarLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 3.34), darkFrameMat);
+            topBarLeft.position.set(-2.62, 6.45, 0.02);
+            machine.add(topBarLeft);
+
+            const topBarRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 3.34), darkFrameMat);
+            topBarRight.position.set(2.62, 6.45, 0.02);
+            machine.add(topBarRight);
+
+            // Giá đỡ trung gian cho hộp trộn & các phễu nguyên liệu
+            const midShelfLeft = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 2.2), steelMat);
+            midShelfLeft.position.set(-1.65, 3.85, -0.2);
+            machine.add(midShelfLeft);
+
+            const midShelfRight = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 2.2), steelMat);
+            midShelfRight.position.set(1.65, 3.85, -0.2);
+            machine.add(midShelfRight);
+
+            // Các tấm vỏ kính trong suốt
+            addShellPanel(0.04, 6.0, 3.15, -2.62, 3.45, 0.03); // Vách trái
+            addShellPanel(0.04, 6.0, 3.15,  2.62, 3.45, 0.03); // Vách phải
+            addShellPanel(5.15, 6.0, 0.04,  0.0,  3.45, -1.58); // Vách sau
+            addShellPanel(5.15, 4.1, 0.04,  0.0,  4.4,  1.65); // Mặt kính trên phía trước
+
+            // Tấm nền kỹ thuật màu xám khói phía sau vùng cấp liệu giúp sữa trắng & hạt đường nổi bật rõ rệt
+            const contrastBackplate = new THREE.Mesh(
+                new THREE.BoxGeometry(4.85, 3.7, 0.04),
+                new THREE.MeshStandardMaterial({
+                    color: 0x334155,
+                    transparent: true,
+                    opacity: 0.24,
+                    roughness: 0.65,
+                    depthWrite: false
+                })
+            );
+            contrastBackplate.position.set(0, 4.35, -1.22);
+            machine.add(contrastBackplate);
+            parts.contrastBackplate = contrastBackplate;
+
+            // ---------------------------------------------------------
+            // B. BỘ PHẬN 1: BÌNH CHỨA HẠT CÀ PHÊ + BƠM NƯỚC NÓNG ÁP SUẤT CAO
+            // ---------------------------------------------------------
+            const coffeeGroup = new THREE.Group();
+            coffeeGroup.position.set(-1.65, 4.55, -0.15);
+            machine.add(coffeeGroup);
+
+            const coffeeHopper = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.34, 1.38, 28), glassMat);
+            coffeeHopper.position.y = 0.68;
+            coffeeGroup.add(coffeeHopper);
+
+            const coffeeLid = new THREE.Mesh(new THREE.CylinderGeometry(0.71, 0.71, 0.09, 28), darkFrameMat);
+            coffeeLid.position.y = 1.40;
+            coffeeGroup.add(coffeeLid);
+
+            // Khối hạt cà phê rang nâu đậm bên trong phễu
+            const beanBaseMat = new THREE.MeshStandardMaterial({ color: 0x3b1f0e, roughness: 0.85 });
+            const beanCore = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.28, 0.86, 24), beanBaseMat);
+            beanCore.position.y = 0.44;
+            coffeeGroup.add(beanCore);
+
+            // Rải hạt cà phê 3D nổi ở bề mặt trên
+            const singleBeanGeo = new THREE.SphereGeometry(0.085, 8, 6);
+            singleBeanGeo.scale(1.2, 0.75, 0.85);
+            for (let i = 0; i < 34; i++) {
+                const angle = (i / 34) * Math.PI * 2 * 3;
+                const rad = 0.08 + Math.random() * 0.45;
+                const bean = new THREE.Mesh(
+                    singleBeanGeo,
+                    new THREE.MeshStandardMaterial({
+                        color: i % 2 === 0 ? 0x45220e : 0x2c1408,
+                        roughness: 0.72
+                    })
+                );
+                bean.position.set(Math.cos(angle) * rad, 0.87 + Math.random() * 0.08, Math.sin(angle) * rad);
+                bean.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+                coffeeGroup.add(bean);
+            }
+
+            // Bơm nước nóng áp suất cao (cụm nồi hơi & bơm piston phía dưới phễu)
+            const coffeePumpBody = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.38, 0.38, 0.66, 24),
+                new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.55, roughness: 0.32 })
+            );
+            coffeePumpBody.position.set(0, -0.36, 0.05);
+            coffeeGroup.add(coffeePumpBody);
+            parts.coffeePumpBody = coffeePumpBody;
+
+            // Đồng hồ áp suất nhỏ gắn trên bơm nước nóng
+            const gaugeRim = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 20), steelMat);
+            gaugeRim.rotation.x = Math.PI / 2;
+            gaugeRim.position.set(0, -0.32, 0.43);
+            coffeeGroup.add(gaugeRim);
+
+            const gaugeFace = new THREE.Mesh(
+                new THREE.CircleGeometry(0.13, 20),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+            );
+            gaugeFace.position.set(0, -0.32, 0.465);
+            coffeeGroup.add(gaugeFace);
+
+            const gaugeNeedle = new THREE.Mesh(
+                new THREE.BoxGeometry(0.02, 0.1, 0.01),
+                new THREE.MeshStandardMaterial({ color: 0xdc2626 })
+            );
+            gaugeNeedle.position.set(0.02, -0.30, 0.47);
+            gaugeNeedle.rotation.z = -0.65;
+            coffeeGroup.add(gaugeNeedle);
+
+            parts.coffeePumpLed = new THREE.Mesh(
+                new THREE.SphereGeometry(0.06, 12, 12),
+                new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000 })
+            );
+            parts.coffeePumpLed.position.set(-0.28, -0.32, 0.35);
+            coffeeGroup.add(parts.coffeePumpLed);
+
+            // Ống dẫn chiết xuất cà phê vào hộp trộn
+            const coffeePipeCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-1.65, 3.85, -0.05),
+                new THREE.Vector3(-1.65, 3.35, 0.12),
+                new THREE.Vector3(-0.68, 3.28, 0.25),
+                new THREE.Vector3(-0.55, 2.95, 0.25)
+            ]);
+            const coffeePipe = new THREE.Mesh(new THREE.TubeGeometry(coffeePipeCurve, 24, 0.088, 14, false), pipeMat);
+            machine.add(coffeePipe);
+
+            const coffeeStreamCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-1.65, 3.85, -0.05),
+                new THREE.Vector3(-1.65, 3.35, 0.12),
+                new THREE.Vector3(-0.68, 3.28, 0.25),
+                new THREE.Vector3(-0.55, 2.95, 0.25),
+                new THREE.Vector3(-0.55, 1.85, 0.25)
+            ]);
+            parts.coffeeStreamCurve = coffeeStreamCurve;
+
+            parts.coffeeStream = new THREE.Mesh(
+                new THREE.TubeGeometry(coffeeStreamCurve, 32, 0.052, 12, false),
+                new THREE.MeshStandardMaterial({
+                    color: 0x3b1808,
+                    emissive: 0x451a03,
+                    emissiveIntensity: 0.22,
+                    roughness: 0.2
+                })
+            );
+            parts.coffeeStream.visible = false;
+            machine.add(parts.coffeeStream);
+
+            // Hạt dòng cà phê chạy dọc ống để thấy rõ tốc độ bơm
+            const coffeeDropGeo = new THREE.SphereGeometry(0.06, 8, 8);
+            const coffeeDropMat = new THREE.MeshStandardMaterial({ color: 0x5c260c, roughness: 0.2 });
+            for (let i = 0; i < 12; i++) {
+                const drop = new THREE.Mesh(coffeeDropGeo, coffeeDropMat);
+                drop.visible = false;
+                drop.userData = { progress: i / 12 };
+                machine.add(drop);
+                parts.coffeeDrops.push(drop);
+            }
+
+            // ---------------------------------------------------------
+            // C. BỘ PHẬN 2: BÌNH CHỨA SỮA + BƠM ĐẨY SỮA + ĐÈN BÁO ĐỎ
+            // ---------------------------------------------------------
+            const milkGroup = new THREE.Group();
+            milkGroup.position.set(1.65, 4.55, -0.15);
+            machine.add(milkGroup);
+
+            const milkTank = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.4, 28), glassMat);
+            milkTank.position.y = 0.65;
+            milkGroup.add(milkTank);
+
+            // Vòng viền inox đáy bình sữa
+            const milkRimBottom = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 10, 28), steelMat);
+            milkRimBottom.rotation.x = Math.PI / 2;
+            milkRimBottom.position.y = -0.04;
+            milkGroup.add(milkRimBottom);
+
+            const milkLid = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.09, 28), darkFrameMat);
+            milkLid.position.y = 1.38;
+            milkGroup.add(milkLid);
+
+            // Chất lỏng sữa bên trong bình (màu trắng kem sáng nổi bật)
+            const milkLiquidGeo = new THREE.CylinderGeometry(0.56, 0.56, 1.18, 24);
+            milkLiquidGeo.translate(0, 0.59, 0);
+            parts.milkLiquid = new THREE.Mesh(
+                milkLiquidGeo,
+                new THREE.MeshStandardMaterial({
+                    color: 0xfff8e7,
+                    emissive: 0xfef3c7,
+                    emissiveIntensity: 0.14,
+                    roughness: 0.22
+                })
+            );
+            parts.milkLiquid.position.y = -0.02;
+            parts.milkLiquid.scale.y = 0.85;
+            milkGroup.add(parts.milkLiquid);
+
+            // Bơm đẩy sữa dưới bình sữa
+            const milkPumpHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.24, 24), steelMat);
+            milkPumpHousing.rotation.x = Math.PI / 2;
+            milkPumpHousing.position.set(0, -0.42, 0.1);
+            milkGroup.add(milkPumpHousing);
+
+            // Rô-to cánh bơm sữa
+            parts.milkPumpRotor = new THREE.Group();
+            parts.milkPumpRotor.position.set(0, -0.42, 0.23);
+            for (let b = 0; b < 4; b++) {
+                const blade = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.07, 0.04), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+                blade.rotation.z = (b * Math.PI) / 4;
+                parts.milkPumpRotor.add(blade);
+            }
+            milkGroup.add(parts.milkPumpRotor);
+
+            parts.milkPumpLed = new THREE.Mesh(
+                new THREE.SphereGeometry(0.06, 12, 12),
+                new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000 })
+            );
+            parts.milkPumpLed.position.set(0.36, -0.42, 0.22);
+            milkGroup.add(parts.milkPumpLed);
+
+            // ĐÈN BÁO MÀU ĐỎ CÔNG NGHIỆP (báo thiếu sữa)
+            const redLamp = createIndustrialWarningLamp(
+                0xdc2626,
+                0xff1a1a,
+                'rgba(255, 65, 65, 0.95)',
+                'rgba(239, 68, 68, 0.38)',
+                darkFrameMat,
+                steelMat
+            );
+            redLamp.group.position.set(0.58, 1.42, 0.42);
+            milkGroup.add(redLamp.group);
+            parts.redLampMesh = redLamp.domeMesh;
+            parts.redLampCore = redLamp.coreMesh;
+            parts.redLampHalo = redLamp.haloSprite;
+            parts.redLampLight = redLamp.light;
+
+            // Ống dẫn sữa tông xanh thủy tinh tương phản để dòng sữa trắng dễ quan sát
+            const milkPipeMat = new THREE.MeshPhysicalMaterial({
+                color: 0x1e3a5f,
+                transparent: true,
+                opacity: 0.34,
+                roughness: 0.12,
+                depthWrite: false
+            });
+            const milkPipeCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(1.65, 3.88, -0.05),
+                new THREE.Vector3(1.65, 3.35, 0.12),
+                new THREE.Vector3(0.68, 3.28, 0.25),
+                new THREE.Vector3(0.55, 2.95, 0.25)
+            ]);
+            const milkPipe = new THREE.Mesh(new THREE.TubeGeometry(milkPipeCurve, 24, 0.092, 14, false), milkPipeMat);
+            machine.add(milkPipe);
+
+            const milkStreamCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(1.65, 3.88, -0.05),
+                new THREE.Vector3(1.65, 3.35, 0.12),
+                new THREE.Vector3(0.68, 3.28, 0.25),
+                new THREE.Vector3(0.55, 2.95, 0.25),
+                new THREE.Vector3(0.55, 1.85, 0.25)
+            ]);
+            parts.milkStreamCurve = milkStreamCurve;
+
+            // Dòng sữa trắng dày và sắc nét
+            parts.milkStream = new THREE.Mesh(
+                new THREE.TubeGeometry(milkStreamCurve, 32, 0.058, 12, false),
+                new THREE.MeshStandardMaterial({
+                    color: 0xffffff,
+                    emissive: 0xfff3d1,
+                    emissiveIntensity: 0.38,
+                    roughness: 0.12
+                })
+            );
+            parts.milkStream.visible = false;
+            machine.add(parts.milkStream);
+
+            // 14 hạt nhịp chảy trắng sáng chạy dọc theo ống sữa
+            const milkDropGeo = new THREE.SphereGeometry(0.068, 10, 10);
+            const milkDropMat = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                emissive: 0xffffff,
+                emissiveIntensity: 0.65,
+                roughness: 0.1
+            });
+            for (let i = 0; i < 14; i++) {
+                const drop = new THREE.Mesh(milkDropGeo, milkDropMat);
+                drop.visible = false;
+                drop.userData = { progress: i / 14 };
+                machine.add(drop);
+                parts.milkFlowDrops.push(drop);
+            }
+
+            // Vòng bọt trắng tại điểm dòng sữa đổ vào hộp trộn
+            parts.milkSplashRing = new THREE.Mesh(
+                new THREE.TorusGeometry(0.11, 0.025, 8, 20),
+                new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8e7, emissiveIntensity: 0.35 })
+            );
+            parts.milkSplashRing.rotation.x = Math.PI / 2;
+            parts.milkSplashRing.position.set(0.55, 2.1, 0.25);
+            parts.milkSplashRing.visible = false;
+            machine.add(parts.milkSplashRing);
+
+            // ---------------------------------------------------------
+            // D. BỘ PHẬN 3: PHỄU CHỨA ĐƯỜNG CÁT + VAN XẢ ĐƯỜNG + ĐÈN VÀNG
+            // ---------------------------------------------------------
+            const sugarGroup = new THREE.Group();
+            sugarGroup.position.set(0.0, 4.65, -0.35);
+            machine.add(sugarGroup);
+
+            const sugarHopper = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.16, 1.25, 28), glassMat);
+            sugarHopper.position.y = 0.62;
+            sugarGroup.add(sugarHopper);
+
+            const sugarLid = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.08, 28), darkFrameMat);
+            sugarLid.position.y = 1.28;
+            sugarGroup.add(sugarLid);
+
+            // Khối đường cát trắng bên trong phễu với vân tinh thể chân thực
+            const sugarPileGeo = new THREE.CylinderGeometry(0.52, 0.13, 0.98, 24);
+            sugarPileGeo.translate(0, 0.49, 0);
+            parts.sugarPile = new THREE.Mesh(
+                sugarPileGeo,
+                new THREE.MeshStandardMaterial({
+                    map: createSugarTexture(),
+                    color: 0xfffef8,
+                    emissive: 0xfef9c3,
+                    emissiveIntensity: 0.08,
+                    roughness: 0.92
+                })
+            );
+            parts.sugarPile.position.y = 0.04;
+            parts.sugarPile.scale.set(1, 0.85, 1);
+            sugarGroup.add(parts.sugarPile);
+
+            // Van xả đường cát phía đáy phễu
+            const sugarValveBody = new THREE.Mesh(
+                new THREE.BoxGeometry(0.46, 0.3, 0.42),
+                new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.35 })
+            );
+            sugarValveBody.position.set(0, -0.15, 0);
+            sugarGroup.add(sugarValveBody);
+
+            // Cửa van trượt khi xả đường
+            parts.sugarValveGate = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.48), copperMat);
+            parts.sugarValveGate.position.set(0, -0.15, 0.02);
+            sugarGroup.add(parts.sugarValveGate);
+
+            parts.sugarValveLed = new THREE.Mesh(
+                new THREE.SphereGeometry(0.055, 12, 12),
+                new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000 })
+            );
+            parts.sugarValveLed.position.set(0.18, -0.15, 0.23);
+            sugarGroup.add(parts.sugarValveLed);
+
+            // Máng dẫn đường có mặt lưng sẫm màu và mặt trước trong suốt giúp tinh thể đường trắng rất dễ nhìn
+            const sugarChuteBack = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.13, 0.13, 1.38, 16, 1, true, Math.PI, Math.PI),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.6, side: THREE.DoubleSide })
+            );
+            sugarChuteBack.position.set(0, -0.82, 0.28);
+            sugarChuteBack.rotation.x = 0.42;
+            sugarGroup.add(sugarChuteBack);
+
+            const sugarChuteFront = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.132, 0.132, 1.38, 16, 1, true, 0, Math.PI),
+                pipeMat
+            );
+            sugarChuteFront.position.set(0, -0.82, 0.28);
+            sugarChuteFront.rotation.x = 0.42;
+            sugarGroup.add(sugarChuteFront);
+
+            // Lõi dòng đường cát mịn rơi trong máng
+            parts.sugarStreamCore = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.045, 0.068, 2.25, 12),
+                new THREE.MeshStandardMaterial({
+                    color: 0xffffff,
+                    emissive: 0xfefce8,
+                    emissiveIntensity: 0.35,
+                    transparent: true,
+                    opacity: 0.72,
+                    roughness: 0.6
+                })
+            );
+            parts.sugarStreamCore.position.set(0, 3.25, -0.02);
+            parts.sugarStreamCore.rotation.x = 0.24;
+            parts.sugarStreamCore.visible = false;
+            machine.add(parts.sugarStreamCore);
+
+            // ĐÈN BÁO MÀU VÀNG CÔNG NGHIỆP (báo thiếu đường)
+            const yellowLamp = createIndustrialWarningLamp(
+                0xd97706,
+                0xffcc00,
+                'rgba(255, 225, 65, 0.98)',
+                'rgba(245, 158, 11, 0.42)',
+                darkFrameMat,
+                steelMat
+            );
+            yellowLamp.group.position.set(0.56, 1.32, 0.36);
+            sugarGroup.add(yellowLamp.group);
+            parts.yellowLampMesh = yellowLamp.domeMesh;
+            parts.yellowLampCore = yellowLamp.coreMesh;
+            parts.yellowLampHalo = yellowLamp.haloSprite;
+            parts.yellowLampLight = yellowLamp.light;
+
+            // ---------------------------------------------------------
+            // E. BỘ PHẬN 4: HỘP CHỨA TRỘN TRONG SUỐT + MÔ TƠ & CÁNH KHUẤY
+            // ---------------------------------------------------------
+            const mixerGroup = new THREE.Group();
+            mixerGroup.position.set(0, 2.35, 0.25);
+            machine.add(mixerGroup);
+
+            // Thành trụ trong suốt của hộp trộn
+            const tankCylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.88, 1.36, 32, 1, true), glassMat);
+            mixerGroup.add(tankCylinder);
+
+            // Lớp vạch chia dung tích mặt trước hộp trộn
+            const scaleOverlay = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.885, 0.885, 1.25, 28, 1, true, -0.7, 1.4),
+                new THREE.MeshBasicMaterial({ map: createScaleMarkingsTexture(), transparent: true, depthWrite: false })
+            );
+            mixerGroup.add(scaleOverlay);
+
+            // Đáy & vòng viền hộp trộn
+            const tankBottom = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.82, 0.12, 32), steelMat);
+            tankBottom.position.y = -0.70;
+            mixerGroup.add(tankBottom);
+
+            const tankTopRing = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.04, 12, 32), steelMat);
+            tankTopRing.rotation.x = Math.PI / 2;
+            tankTopRing.position.y = 0.68;
+            mixerGroup.add(tankTopRing);
+
+            // Chất lỏng hỗn hợp bên trong hộp trộn (neo gốc ở đáy)
+            const tankLiquidGeo = new THREE.CylinderGeometry(0.82, 0.82, 1.15, 28);
+            tankLiquidGeo.translate(0, 0.575, 0);
+            parts.tankLiquid = new THREE.Mesh(
+                tankLiquidGeo,
+                new THREE.MeshStandardMaterial({
+                    color: COLOR_BLACK_COFFEE.clone(),
+                    roughness: 0.25,
+                    metalness: 0.05,
+                    transparent: true,
+                    opacity: 0.94
+                })
+            );
+            parts.tankLiquid.position.y = -0.63;
+            parts.tankLiquid.scale.y = 0.001;
+            parts.tankLiquid.visible = false;
+            mixerGroup.add(parts.tankLiquid);
+
+            // Lớp bọt mỏng nổi trên mặt chất lỏng
+            parts.tankFoam = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.81, 0.81, 0.04, 24),
+                new THREE.MeshStandardMaterial({ color: 0xe7c8a0, roughness: 0.8 })
+            );
+            parts.tankFoam.position.y = -0.60;
+            parts.tankFoam.visible = false;
+            mixerGroup.add(parts.tankFoam);
+
+            // Mô tơ khuấy gắn trên giá đỡ ngang đỉnh hộp trộn
+            const motorBracket = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 0.22), darkFrameMat);
+            motorBracket.position.set(0, 0.72, -0.02);
+            mixerGroup.add(motorBracket);
+
+            const motorHousing = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.24, 0.24, 0.42, 20),
+                new THREE.MeshStandardMaterial({ color: 0x0f766e, metalness: 0.5, roughness: 0.35 })
+            );
+            motorHousing.position.set(0, 0.96, 0);
+            mixerGroup.add(motorHousing);
+
+            // Trục & cánh khuấy bên trong hộp trộn
+            parts.impellerGroup = new THREE.Group();
+            parts.impellerGroup.position.set(0, 0, 0);
+            mixerGroup.add(parts.impellerGroup);
+
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 1.38, 12), steelMat);
+            shaft.position.y = 0.12;
+            parts.impellerGroup.add(shaft);
+
+            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.14, 16), steelMat);
+            hub.position.y = -0.42;
+            parts.impellerGroup.add(hub);
+
+            for (let k = 0; k < 4; k++) {
+                const blade = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.11, 0.025), steelMat);
+                blade.position.set(Math.cos((k * Math.PI) / 2) * 0.28, -0.42, Math.sin((k * Math.PI) / 2) * 0.28);
+                blade.rotation.y = -(k * Math.PI) / 2;
+                blade.rotation.x = 0.42;
+                parts.impellerGroup.add(blade);
+            }
+
+            // ---------------------------------------------------------
+            // F. BỘ PHẬN 5: VAN XẢ THÀNH PHẨM TỪ ĐÁY HỘP CHỨA
+            // ---------------------------------------------------------
+            const valveGroup = new THREE.Group();
+            valveGroup.position.set(0, 1.44, 0.25);
+            machine.add(valveGroup);
+
+            const dispenseBody = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.34, 20), darkFrameMat);
+            valveGroup.add(dispenseBody);
+
+            const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.065, 0.24, 16), steelMat);
+            nozzle.position.y = -0.25;
+            valveGroup.add(nozzle);
+
+            // Tay gạt trạng thái đóng/mở van xả
+            parts.dispenseValveLever = new THREE.Group();
+            parts.dispenseValveLever.position.set(0.22, 0, 0);
+            const leverBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.06), copperMat);
+            leverBar.position.x = 0.12;
+            parts.dispenseValveLever.add(leverBar);
+            valveGroup.add(parts.dispenseValveLever);
+
+            parts.dispenseValveLed = new THREE.Mesh(
+                new THREE.SphereGeometry(0.055, 12, 12),
+                new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000 })
+            );
+            parts.dispenseValveLed.position.set(-0.18, 0.02, 0.14);
+            valveGroup.add(parts.dispenseValveLed);
+
+            // Dòng cà phê thành phẩm chảy từ van xả xuống ly
+            parts.dispenseStream = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.042, 0.048, 0.72, 12),
+                new THREE.MeshStandardMaterial({ color: COLOR_BLACK_COFFEE.clone(), roughness: 0.2 })
+            );
+            parts.dispenseStream.position.set(0, 0.90, 0.25);
+            parts.dispenseStream.visible = false;
+            machine.add(parts.dispenseStream);
+
+            // ---------------------------------------------------------
+            // G. BỘ PHẬN 6: KHAY HỨNG, CẢM BIẾN PHÁT HIỆN LY & LY CÀ PHÊ
+            // ---------------------------------------------------------
+            // Lưới khay hứng nước bằng inox
+            const dripTray = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.06, 1.25), steelMat);
+            dripTray.position.set(0, 0.48, 0.25);
+            dripTray.receiveShadow = true;
+            machine.add(dripTray);
+
+            // Cụm cảm biến quang phát hiện ly (đặt bên trái khay lấy cà phê)
+            const sensorMount = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.34, 0.24), darkFrameMat);
+            sensorMount.position.set(-0.98, 0.85, 0.25);
+            machine.add(sensorMount);
+
+            const sensorLens = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.06, 0.06, 0.06, 16),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1, metalness: 0.8 })
+            );
+            sensorLens.rotation.z = Math.PI / 2;
+            sensorLens.position.set(-0.85, 0.88, 0.25);
+            machine.add(sensorLens);
+
+            parts.sensorLed = new THREE.Mesh(
+                new THREE.SphereGeometry(0.055, 12, 12),
+                new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000 })
+            );
+            parts.sensorLed.position.set(-0.98, 1.05, 0.25);
+            machine.add(parts.sensorLed);
+
+            // Tia laser quang cảm biến ly
+            const beamGeo = new THREE.CylinderGeometry(0.012, 0.012, 1.65, 8);
+            beamGeo.rotateZ(Math.PI / 2);
+            beamGeo.translate(0.825, 0, 0);
+            parts.sensorBeam = new THREE.Mesh(
+                beamGeo,
+                new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.75 })
+            );
+            parts.sensorBeam.position.set(-0.84, 0.88, 0.25);
+            parts.sensorBeam.visible = false;
+            machine.add(parts.sensorBeam);
+
+            // Điểm chiếu sáng khi tia chạm thành ly
+            parts.sensorHitDot = new THREE.Mesh(
+                new THREE.SphereGeometry(0.045, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0x22c55e })
+            );
+            parts.sensorHitDot.position.set(-0.37, 0.88, 0.25);
+            parts.sensorHitDot.visible = false;
+            machine.add(parts.sensorHitDot);
+
+            // Ly cà phê bằng sứ trắng + quai cầm
+            parts.cupGroup = new THREE.Group();
+            parts.cupGroup.position.set(0, 0.51, 2.35); // Bắt đầu ngoài khay (chưa đặt ly)
+            machine.add(parts.cupGroup);
+
+            const cupMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0.05 });
+            const cupWall = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.68, 28, 1, true), cupMat);
+            cupWall.position.y = 0.34;
+            cupWall.castShadow = true;
+            parts.cupGroup.add(cupWall);
+
+            const cupInner = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.33, 0.26, 0.66, 28, 1, true),
+                new THREE.MeshStandardMaterial({ color: 0xf1f5f9, side: THREE.BackSide, roughness: 0.25 })
+            );
+            cupInner.position.y = 0.34;
+            parts.cupGroup.add(cupInner);
+
+            const cupBottom = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 28), cupMat);
+            cupBottom.position.y = 0.03;
+            parts.cupGroup.add(cupBottom);
+
+            const cupRim = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.022, 10, 28), cupMat);
+            cupRim.rotation.x = Math.PI / 2;
+            cupRim.position.y = 0.68;
+            parts.cupGroup.add(cupRim);
+
+            const cupHandle = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.036, 10, 20, Math.PI * 1.15), cupMat);
+            cupHandle.position.set(0.35, 0.36, 0);
+            cupHandle.rotation.z = -Math.PI * 0.56;
+            parts.cupGroup.add(cupHandle);
+
+            // Chất lỏng cà phê bên trong ly
+            const cupLiquidGeo = new THREE.CylinderGeometry(0.31, 0.25, 0.54, 24);
+            cupLiquidGeo.translate(0, 0.27, 0);
+            parts.cupLiquid = new THREE.Mesh(
+                cupLiquidGeo,
+                new THREE.MeshStandardMaterial({ color: COLOR_BLACK_COFFEE.clone(), roughness: 0.2 })
+            );
+            parts.cupLiquid.position.y = 0.06;
+            parts.cupLiquid.scale.y = 0.001;
+            parts.cupLiquid.visible = false;
+            parts.cupGroup.add(parts.cupLiquid);
+
+            // ---------------------------------------------------------
+            // H. BỘ PHẬN 7: BẢNG CÔNG TẮC MẶT TRƯỚC MÁY ĐỒNG BỘ 3D
+            // ---------------------------------------------------------
+            const fpGroup = new THREE.Group();
+            fpGroup.position.set(1.72, 1.38, 1.48);
+            fpGroup.rotation.x = -0.22;
+            machine.add(fpGroup);
+
+            const fpBox = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.82, 0.16), darkFrameMat);
+            fpBox.castShadow = true;
+            fpGroup.add(fpBox);
+
+            const fpFace = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.44, 0.74),
+                new THREE.MeshStandardMaterial({ map: createFrontPanelTexture(), roughness: 0.4 })
+            );
+            fpFace.position.z = 0.085;
+            fpGroup.add(fpFace);
+
+            // Công tắc nguồn 3D
+            parts.fpPowerKnob = new THREE.Mesh(
+                new THREE.BoxGeometry(0.16, 0.22, 0.1),
+                new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 })
+            );
+            parts.fpPowerKnob.position.set(-0.46, -0.02, 0.11);
+            fpGroup.add(parts.fpPowerKnob);
+
+            parts.fpPowerLed = new THREE.Mesh(
+                new THREE.SphereGeometry(0.038, 10, 10),
+                new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000 })
+            );
+            parts.fpPowerLed.position.set(-0.46, 0.16, 0.1);
+            fpGroup.add(parts.fpPowerLed);
+
+            // Núm xoay 3 trạng thái (Đen / Tắt / Sữa)
+            parts.fpModeKnob = new THREE.Group();
+            parts.fpModeKnob.position.set(0.0, -0.02, 0.12);
+            const modeDial = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.09, 20), steelMat);
+            modeDial.rotation.x = Math.PI / 2;
+            parts.fpModeKnob.add(modeDial);
+            const modePointer = new THREE.Mesh(
+                new THREE.BoxGeometry(0.03, 0.11, 0.03),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a })
+            );
+            modePointer.position.set(0, 0.05, 0.05);
+            parts.fpModeKnob.add(modePointer);
+            fpGroup.add(parts.fpModeKnob);
+
+            parts.fpRunLed = new THREE.Mesh(
+                new THREE.SphereGeometry(0.038, 10, 10),
+                new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0x000000 })
+            );
+            parts.fpRunLed.position.set(0.0, 0.16, 0.1);
+            fpGroup.add(parts.fpRunLed);
+
+            // Công tắc 2 trạng thái mức đường (Bình thường / Ít ngọt)
+            parts.fpSweetKnob = new THREE.Mesh(
+                new THREE.BoxGeometry(0.16, 0.22, 0.1),
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 })
+            );
+            parts.fpSweetKnob.position.set(0.46, -0.02, 0.11);
+            fpGroup.add(parts.fpSweetKnob);
+
+            // ---------------------------------------------------------
+            // I. HỆ THỐNG HẠT: ĐƯỜNG CÁT RƠI, BỌT KHUẤY, HƠI NÓNG
+            // ---------------------------------------------------------
+            // 75 tinh thể hạt đường bát diện sáng lấp lánh
+            const sugarGranuleGeo = new THREE.OctahedronGeometry(0.056, 0);
+            const sugarGranuleMat = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                emissive: 0xfef9c3,
+                emissiveIntensity: 0.42,
+                roughness: 0.25,
+                metalness: 0.15
+            });
+            for (let i = 0; i < 75; i++) {
+                const p = new THREE.Mesh(sugarGranuleGeo, sugarGranuleMat);
+                p.visible = false;
+                p.userData = {
+                    speed: 1.55 + Math.random() * 1.35,
+                    phase: Math.random(),
+                    spreadX: (Math.random() - 0.5) * 0.2,
+                    spreadZ: (Math.random() - 0.5) * 0.1
+                };
+                machine.add(p);
+                parts.sugarParticles.push(p);
+            }
+
+            // Hạt bọt xoay khi mô tơ khuấy hoạt động
+            const bubbleGeo = new THREE.SphereGeometry(0.036, 8, 8);
+            const bubbleMat = new THREE.MeshStandardMaterial({
+                color: 0xfef3c7,
+                transparent: true,
+                opacity: 0.78
+            });
+            for (let i = 0; i < 18; i++) {
+                const b = new THREE.Mesh(bubbleGeo, bubbleMat);
+                b.visible = false;
+                b.userData = {
+                    angle: (i / 18) * Math.PI * 2,
+                    radius: 0.2 + Math.random() * 0.52,
+                    yOffset: Math.random() * 0.5
+                };
+                mixerGroup.add(b);
+                parts.bubbleParticles.push(b);
+            }
+
+            // Hạt hơi nóng bay nhẹ lên từ ly cà phê thành phẩm
+            const steamGeo = new THREE.SphereGeometry(0.065, 8, 8);
+            const steamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 });
+            for (let i = 0; i < 10; i++) {
+                const s = new THREE.Mesh(steamGeo, steamMat.clone());
+                s.visible = false;
+                s.userData = { phase: i / 10, drift: (Math.random() - 0.5) * 0.18 };
+                parts.cupGroup.add(s);
+                parts.steamParticles.push(s);
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // 4. HỆ THỐNG NHÃN 3D GẮN CẠNH CÁC BỘ PHẬN CHÍNH
+        // -------------------------------------------------------------------------
+        function setupLabels() {
+            const layer = document.getElementById('labels-layer');
+            layer.innerHTML = '';
+
+            const defs = [
+                { id: 'coffee',   text: '1. Bình cà phê & Bơm nước nóng',     pos: new THREE.Vector3(-2.15, 5.45, 0.35) },
+                { id: 'milk',     text: '2. Bình sữa, Bơm sữa & Đèn đỏ',      pos: new THREE.Vector3(2.25, 5.55, 0.45) },
+                { id: 'sugar',    text: '3. Phễu đường, Van xả & Đèn vàng',   pos: new THREE.Vector3(0.15, 6.22, -0.15) },
+                { id: 'mixer',    text: '4. Hộp trộn & Mô tơ cánh khuấy',     pos: new THREE.Vector3(-1.35, 2.75, 0.85) },
+                { id: 'dispense', text: '5. Van xả thành phẩm',               pos: new THREE.Vector3(0.95, 1.55, 0.65) },
+                { id: 'sensor',   text: '6. Cảm biến ly & Ly cà phê',         pos: new THREE.Vector3(-1.35, 0.88, 0.65) },
+                { id: 'panel',    text: '7. Bảng công tắc mặt máy',           pos: new THREE.Vector3(2.05, 1.48, 1.75) }
+            ];
+
+            defs.forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'label-3d';
+                el.innerHTML = `<span class="dot"></span><span>${d.text}</span>`;
+                layer.appendChild(el);
+                labels3D.push({ id: d.id, worldPos: d.pos, el });
+            });
+        }
+
+        function updateLabels() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const p = appState.phase;
+            const isOn = appState.power;
+
+            labels3D.forEach(item => {
+                if (!appState.showLabels) {
+                    item.el.style.display = 'none';
+                    return;
+                }
+
+                const projected = item.worldPos.clone().project(camera);
+                if (projected.z > 1) {
+                    item.el.style.display = 'none';
+                    return;
+                }
+
+                const x = (projected.x * 0.5 + 0.5) * width;
+                const y = (-projected.y * 0.5 + 0.5) * height;
+                item.el.style.display = 'flex';
+                item.el.style.left = `${x}px`;
+                item.el.style.top = `${y}px`;
+
+                // Đổi màu nhấn nhãn tương ứng với bộ phận đang hoạt động hoặc báo lỗi
+                item.el.classList.remove('active', 'error-red', 'error-yellow');
+                if (!isOn) return;
+
+                if (item.id === 'coffee' && p === 'FEED_COFFEE') item.el.classList.add('active');
+                if (item.id === 'milk') {
+                    if (p === 'ERROR_MILK' || p === 'ERROR_BOTH') item.el.classList.add('error-red');
+                    else if (p === 'FEED_MILK') item.el.classList.add('active');
+                }
+                if (item.id === 'sugar') {
+                    if (p === 'ERROR_SUGAR' || p === 'ERROR_BOTH') item.el.classList.add('error-yellow');
+                    else if (p === 'FEED_SUGAR') item.el.classList.add('active');
+                }
+                if (item.id === 'mixer' && p === 'MIXING') item.el.classList.add('active');
+                if (item.id === 'dispense' && p === 'DISPENSING') item.el.classList.add('active');
+                if (item.id === 'sensor' && (p === 'WAIT_CUP' || (p === 'DISPENSING' && appState.cupPresent))) item.el.classList.add('active');
+                if (item.id === 'panel' && p !== 'OFF' && p !== 'IDLE') item.el.classList.add('active');
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // 5. LOGIC ĐIỀU KHIỂN CHU TRÌNH 5 BƯỚC (FINITE STATE MACHINE)
+        // -------------------------------------------------------------------------
+
+        // Bắt đầu chu trình pha cà phê
+        function startCycle() {
+            if (!appState.power) {
+                appState.phase = 'OFF';
+                updateUI();
+                return;
+            }
+            if (appState.mode === 'off') {
+                appState.phase = 'IDLE';
+                updateUI();
+                return;
+            }
+
+            // Đặt lại mực nước hộp trộn & ly cho mẻ pha mới
+            appState.tankLevel = 0;
+            appState.cupLevel = 0;
+            appState.mixColorProgress = 0;
+            appState.activeModeSnapshot = appState.mode;
+            appState.activeSweetSnapshot = appState.sweetness;
+            appState.tankIsMilkRecipe = (appState.mode === 'milk');
+
+            appState.phase = 'CHECKING';
+            appState.phaseTimer = 0;
+            updateUI();
+        }
+
+        // Reset chu trình về trạng thái sẵn sàng (giữ nguyên nguồn)
+        function resetCycle() {
+            appState.tankLevel = 0;
+            appState.cupLevel = 0;
+            appState.mixColorProgress = 0;
+            appState.tankIsMilkRecipe = false;
+            appState.phaseTimer = 0;
+            appState.phase = appState.power ? 'IDLE' : 'OFF';
+            updateUI();
+        }
+
+        // Kiểm tra điều kiện nguyên liệu bắt buộc ở Bước 1
+        function checkIngredientsAndProceed() {
+            const needMilk = (appState.activeModeSnapshot === 'milk');
+            const missingMilk = needMilk && !appState.milkOk;
+            const missingSugar = !appState.sugarOk;
+
+            if (missingMilk && missingSugar) {
+                appState.phase = 'ERROR_BOTH';
+            } else if (missingMilk) {
+                appState.phase = 'ERROR_MILK';
+            } else if (missingSugar) {
+                appState.phase = 'ERROR_SUGAR';
+            } else {
+                appState.phase = 'FEED_COFFEE';
+                appState.phaseTimer = 0;
+            }
+            updateUI();
+        }
+
+        // Cập nhật logic máy trạng thái theo từng khung hình (dt tính bằng giây)
+        function updateMachineState(dt) {
+            if (!appState.power) {
+                if (appState.phase !== 'OFF') {
+                    appState.phase = 'OFF';
+                    updateUI();
+                }
+                return;
+            }
+
+            appState.phaseTimer += dt;
+            const p = appState.phase;
+
+            // Bước 1: Kiểm tra mức sữa & đường
+            if (p === 'CHECKING') {
+                if (appState.phaseTimer >= 0.7) {
+                    checkIngredientsAndProceed();
+                }
+                return;
+            }
+
+            // Bước 2A: Bơm nước nóng & chiết xuất cà phê
+            if (p === 'FEED_COFFEE') {
+                const dur = 2.6;
+                const targetLevel = appState.tankIsMilkRecipe ? 0.52 : 0.78;
+                appState.tankLevel = Math.min(targetLevel, (appState.phaseTimer / dur) * targetLevel);
+
+                if (appState.phaseTimer >= dur) {
+                    appState.phaseTimer = 0;
+                    if (appState.tankIsMilkRecipe) {
+                        if (!appState.milkOk) {
+                            appState.phase = 'ERROR_MILK';
+                        } else {
+                            appState.phase = 'FEED_MILK';
+                        }
+                    } else {
+                        if (!appState.sugarOk) {
+                            appState.phase = 'ERROR_SUGAR';
+                        } else {
+                            appState.phase = 'FEED_SUGAR';
+                        }
+                    }
+                    updateUI();
+                }
+                return;
+            }
+
+            // Bước 2B: Bơm đẩy sữa (chỉ chạy khi chọn Cà phê sữa)
+            if (p === 'FEED_MILK') {
+                if (!appState.milkOk) {
+                    appState.phase = 'ERROR_MILK';
+                    updateUI();
+                    return;
+                }
+                const dur = 2.4;
+                const startLevel = 0.52;
+                const endLevel = 0.86;
+                const prog = Math.min(1, appState.phaseTimer / dur);
+                appState.tankLevel = startLevel + prog * (endLevel - startLevel);
+                appState.mixColorProgress = prog * 0.35; // Sữa bắt đầu hòa một phần
+
+                if (appState.phaseTimer >= dur) {
+                    appState.phaseTimer = 0;
+                    if (!appState.sugarOk) {
+                        appState.phase = 'ERROR_SUGAR';
+                    } else {
+                        appState.phase = 'FEED_SUGAR';
+                    }
+                    updateUI();
+                }
+                return;
+            }
+
+            // Bước 2C: Van xả đường cát (ÍT NGỌT xả ngắn hơn rõ rệt so với BÌNH THƯỜNG)
+            if (p === 'FEED_SUGAR') {
+                if (!appState.sugarOk) {
+                    appState.phase = 'ERROR_SUGAR';
+                    updateUI();
+                    return;
+                }
+                const dur = (appState.activeSweetSnapshot === 'normal') ? 2.5 : 0.95;
+                const extraRise = (appState.activeSweetSnapshot === 'normal') ? 0.08 : 0.03;
+                const baseLevel = appState.tankIsMilkRecipe ? 0.86 : 0.78;
+                const prog = Math.min(1, appState.phaseTimer / dur);
+                appState.tankLevel = baseLevel + prog * extraRise;
+
+                if (appState.phaseTimer >= dur) {
+                    appState.phase = 'MIXING';
+                    appState.phaseTimer = 0;
+                    updateUI();
+                }
+                return;
+            }
+
+            // Bước 3: Mô tơ & cánh khuấy trộn đều hỗn hợp (3.5 giây)
+            if (p === 'MIXING') {
+                const dur = 3.5;
+                const prog = Math.min(1, appState.phaseTimer / dur);
+                if (appState.tankIsMilkRecipe) {
+                    appState.mixColorProgress = 0.35 + prog * 0.65; // Hòa đều thành nâu sữa
+                } else {
+                    appState.mixColorProgress = 0;
+                }
+
+                if (appState.phaseTimer >= dur) {
+                    appState.phaseTimer = 0;
+                    appState.phase = appState.cupPresent ? 'DISPENSING' : 'WAIT_CUP';
+                    updateUI();
+                }
+                return;
+            }
+
+            // Bước 4A: Kiểm tra cảm biến ly (chờ đặt ly vào vị trí)
+            if (p === 'WAIT_CUP') {
+                if (appState.cupPresent) {
+                    appState.phase = 'DISPENSING';
+                    appState.phaseTimer = 0;
+                    updateUI();
+                }
+                return;
+            }
+
+            // Bước 4B: Mở van xả thành phẩm xuống ly
+            if (p === 'DISPENSING') {
+                // Khóa an toàn nếu lấy ly ra giữa chừng
+                if (!appState.cupPresent) {
+                    appState.phase = 'WAIT_CUP';
+                    updateUI();
+                    return;
+                }
+                const rate = 0.28; // Tốc độ xả (~3.3 giây đầy ly)
+                const delta = dt * rate;
+                appState.tankLevel = Math.max(0, appState.tankLevel - delta);
+                appState.cupLevel = Math.min(0.92, appState.cupLevel + delta * 1.05);
+
+                if (appState.tankLevel <= 0.005) {
+                    appState.tankLevel = 0;
+                    appState.cupLevel = 0.92;
+                    appState.phase = 'DONE';
+                    appState.phaseTimer = 0;
+                    updateUI();
+                }
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // 6. CẬP NHẬT HOẠT ẢNH 3D THEO THỜI GIAN THỰC
+        // -------------------------------------------------------------------------
+        function updateVisuals(dt, elapsed) {
+            const isOn = appState.power;
+            const p = appState.phase;
+
+            // 1) Đồng bộ mặt điều khiển 3D phía trước máy
+            parts.fpPowerKnob.rotation.x = isOn ? -0.35 : 0.35;
+            parts.fpPowerKnob.material.color.setHex(isOn ? 0x22c55e : 0xef4444);
+            parts.fpPowerLed.material.emissive.setHex(isOn ? 0x22c55e : 0x000000);
+            parts.fpPowerLed.material.emissiveIntensity = isOn ? 2.2 : 0;
+
+            const targetModeAngle = appState.mode === 'black' ? 0.65 : (appState.mode === 'milk' ? -0.65 : 0);
+            parts.fpModeKnob.rotation.z += (targetModeAngle - parts.fpModeKnob.rotation.z) * Math.min(1, dt * 12);
+
+            parts.fpSweetKnob.rotation.x = (appState.sweetness === 'normal') ? -0.32 : 0.32;
+
+            const isRunning = isOn && ['CHECKING', 'FEED_COFFEE', 'FEED_MILK', 'FEED_SUGAR', 'MIXING', 'DISPENSING'].includes(p);
+            parts.fpRunLed.material.emissive.setHex(isRunning ? 0x38bdf8 : (p === 'DONE' ? 0x22c55e : 0x000000));
+            parts.fpRunLed.material.emissiveIntensity = isRunning ? (1.4 + 0.8 * Math.sin(elapsed * 8)) : (p === 'DONE' && isOn ? 2.0 : 0);
+
+            // 2) Mức nguyên liệu trong bình sữa & phễu đường
+            const targetMilkScale = appState.milkOk ? 0.85 : 0.10;
+            parts.milkLiquid.scale.y += (targetMilkScale - parts.milkLiquid.scale.y) * Math.min(1, dt * 7);
+
+            const targetSugarScale = appState.sugarOk ? 0.85 : 0.12;
+            parts.sugarPile.scale.y += (targetSugarScale - parts.sugarPile.scale.y) * Math.min(1, dt * 7);
+
+            // 3) Chuyển động mượt của ly cà phê vào/ra khay
+            const targetCupZ = appState.cupPresent ? 0.25 : 2.35;
+            parts.cupGroup.position.z += (targetCupZ - parts.cupGroup.position.z) * Math.min(1, dt * 9);
+
+            // 4) Cảm biến phát hiện ly (tia quang & đèn báo)
+            const cupInPlace = Math.abs(parts.cupGroup.position.z - 0.25) < 0.28 && appState.cupPresent;
+            parts.sensorBeam.visible = isOn;
+            if (isOn) {
+                if (cupInPlace) {
+                    parts.sensorBeam.scale.x = 0.29; // Tia chạm thành ly
+                    parts.sensorBeam.material.color.setHex(0x22c55e);
+                    parts.sensorHitDot.visible = true;
+                    parts.sensorLed.material.emissive.setHex(0x22c55e);
+                    parts.sensorLed.material.emissiveIntensity = 2.4;
+                } else {
+                    parts.sensorBeam.scale.x = 1.0; // Tia quét qua khay trống
+                    parts.sensorBeam.material.color.setHex(p === 'WAIT_CUP' ? 0xf59e0b : 0xef4444);
+                    parts.sensorHitDot.visible = false;
+                    parts.sensorLed.material.emissive.setHex(p === 'WAIT_CUP' ? 0xf59e0b : 0xef4444);
+                    parts.sensorLed.material.emissiveIntensity = p === 'WAIT_CUP' ? (1.2 + 1.2 * Math.sin(elapsed * 10)) : 1.2;
+                }
+            } else {
+                parts.sensorHitDot.visible = false;
+                parts.sensorLed.material.emissive.setHex(0x000000);
+                parts.sensorLed.material.emissiveIntensity = 0;
+            }
+
+            // 5) Hoạt ảnh Bơm nước nóng & dòng cà phê nâu đậm
+            const coffeeRunning = isOn && p === 'FEED_COFFEE';
+            parts.coffeeStream.visible = coffeeRunning;
+            parts.coffeePumpLed.material.emissive.setHex(coffeeRunning ? 0xf97316 : 0x000000);
+            parts.coffeePumpLed.material.emissiveIntensity = coffeeRunning ? 2.2 : 0;
+            if (coffeeRunning) {
+                parts.coffeePumpBody.position.x = Math.sin(elapsed * 48) * 0.014; // Rung nhẹ khi bơm áp suất cao chạy
+            } else {
+                parts.coffeePumpBody.position.x = 0;
+            }
+            parts.coffeeDrops.forEach(drop => {
+                if (coffeeRunning && parts.coffeeStreamCurve) {
+                    drop.visible = true;
+                    drop.userData.progress = (drop.userData.progress + dt * 1.05) % 1;
+                    drop.position.copy(parts.coffeeStreamCurve.getPoint(drop.userData.progress));
+                } else {
+                    drop.visible = false;
+                }
+            });
+
+            // 6) Hoạt ảnh Bơm đẩy sữa & dòng sữa trắng (kèm 14 hạt nhịp chảy & vòng bọt trắng)
+            const milkRunning = isOn && p === 'FEED_MILK';
+            parts.milkStream.visible = milkRunning;
+            if (milkRunning) {
+                parts.milkPumpRotor.rotation.z -= dt * 11;
+                parts.milkStream.material.emissiveIntensity = 0.34 + 0.14 * Math.sin(elapsed * 22);
+            }
+            parts.milkPumpLed.material.emissive.setHex(milkRunning ? 0x38bdf8 : 0x000000);
+            parts.milkPumpLed.material.emissiveIntensity = milkRunning ? 2.0 : 0;
+
+            parts.milkFlowDrops.forEach(drop => {
+                if (milkRunning && parts.milkStreamCurve) {
+                    drop.visible = true;
+                    drop.userData.progress = (drop.userData.progress + dt * 0.95) % 1;
+                    drop.position.copy(parts.milkStreamCurve.getPoint(drop.userData.progress));
+                    const sc = 0.85 + 0.25 * Math.sin(elapsed * 16 + drop.userData.progress * 10);
+                    drop.scale.set(sc, sc, sc);
+                } else {
+                    drop.visible = false;
+                }
+            });
+
+            if (parts.milkSplashRing) {
+                parts.milkSplashRing.visible = milkRunning && appState.tankLevel > 0.05;
+                if (parts.milkSplashRing.visible) {
+                    parts.milkSplashRing.position.y = 1.75 + appState.tankLevel * 1.15;
+                    const ringScale = 0.85 + 0.35 * Math.sin(elapsed * 20);
+                    parts.milkSplashRing.scale.set(ringScale, ringScale, 1);
+                }
+            }
+
+            // 7) Hoạt ảnh Van xả đường & 75 tinh thể đường cát rơi
+            const sugarRunning = isOn && p === 'FEED_SUGAR';
+            const targetGateX = sugarRunning ? 0.16 : 0.0;
+            parts.sugarValveGate.position.x += (targetGateX - parts.sugarValveGate.position.x) * Math.min(1, dt * 14);
+            parts.sugarValveLed.material.emissive.setHex(sugarRunning ? 0xfacc15 : 0x000000);
+            parts.sugarValveLed.material.emissiveIntensity = sugarRunning ? 2.0 : 0;
+
+            const isNormalSweet = (appState.activeSweetSnapshot === 'normal');
+            if (parts.sugarStreamCore) {
+                parts.sugarStreamCore.visible = sugarRunning;
+                if (sugarRunning) {
+                    const thickness = isNormalSweet ? 1.15 : 0.52;
+                    const flicker = 0.92 + 0.12 * Math.sin(elapsed * 30);
+                    parts.sugarStreamCore.scale.set(thickness * flicker, 1, thickness * flicker);
+                }
+            }
+
+            const activeSugarCount = isNormalSweet ? parts.sugarParticles.length : Math.floor(parts.sugarParticles.length * 0.35);
+            parts.sugarParticles.forEach((pt, idx) => {
+                if (sugarRunning && idx < activeSugarCount) {
+                    pt.visible = true;
+                    pt.userData.phase = (pt.userData.phase + dt * pt.userData.speed) % 1;
+                    const t = pt.userData.phase;
+                    const spreadScale = isNormalSweet ? 1.1 : 0.55;
+                    pt.position.set(
+                        pt.userData.spreadX * spreadScale + Math.sin(idx * 5.2 + elapsed * 12) * 0.03,
+                        4.42 - t * 2.42,
+                        -0.28 + t * 0.56 + pt.userData.spreadZ * spreadScale
+                    );
+                    pt.rotation.x += dt * 7;
+                    pt.rotation.y += dt * 6;
+                } else {
+                    pt.visible = false;
+                }
+            });
+
+            // 8) Màu sắc & mực chất lỏng trong hộp trộn + cánh khuấy
+            COLOR_TEMP_LIQUID.copy(COLOR_BLACK_COFFEE).lerp(COLOR_MILK_COFFEE, appState.mixColorProgress);
+
+            if (appState.tankLevel > 0.005) {
+                parts.tankLiquid.visible = true;
+                parts.tankLiquid.scale.y = appState.tankLevel;
+                parts.tankLiquid.material.color.copy(COLOR_TEMP_LIQUID);
+
+                parts.tankFoam.visible = true;
+                parts.tankFoam.position.y = -0.63 + appState.tankLevel * 1.15;
+                parts.tankFoam.material.color.setHex(appState.tankIsMilkRecipe ? 0xf5e1c8 : 0x854d27);
+            } else {
+                parts.tankLiquid.visible = false;
+                parts.tankFoam.visible = false;
+            }
+
+            const mixingActive = isOn && p === 'MIXING';
+            if (mixingActive) {
+                parts.impellerGroup.rotation.y += dt * 13.5;
+            }
+
+            parts.bubbleParticles.forEach(b => {
+                if (mixingActive && appState.tankLevel > 0.1) {
+                    b.visible = true;
+                    b.userData.angle += dt * 7.5;
+                    const maxH = appState.tankLevel * 1.05;
+                    b.position.set(
+                        Math.cos(b.userData.angle) * b.userData.radius,
+                        -0.55 + ((b.userData.yOffset + elapsed * 0.4) % maxH),
+                        Math.sin(b.userData.angle) * b.userData.radius
+                    );
+                } else {
+                    b.visible = false;
+                }
+            });
+
+            // 9) Hoạt ảnh Van xả thành phẩm & dòng chảy vào ly
+            const dispensingActive = isOn && p === 'DISPENSING' && cupInPlace;
+            const targetLeverRot = dispensingActive ? -Math.PI / 2.4 : 0;
+            parts.dispenseValveLever.rotation.z += (targetLeverRot - parts.dispenseValveLever.rotation.z) * Math.min(1, dt * 12);
+            parts.dispenseValveLed.material.emissive.setHex(dispensingActive ? 0x10b981 : 0x000000);
+            parts.dispenseValveLed.material.emissiveIntensity = dispensingActive ? 2.2 : 0;
+
+            parts.dispenseStream.visible = dispensingActive;
+            if (dispensingActive) {
+                parts.dispenseStream.material.color.copy(COLOR_TEMP_LIQUID);
+                const pulse = 0.92 + 0.1 * Math.sin(elapsed * 26);
+                parts.dispenseStream.scale.set(pulse, 1, pulse);
+            }
+
+            // 10) Chất lỏng & hơi nóng trong ly cà phê
+            if (appState.cupLevel > 0.005) {
+                parts.cupLiquid.visible = true;
+                parts.cupLiquid.scale.y = appState.cupLevel;
+                parts.cupLiquid.material.color.copy(COLOR_TEMP_LIQUID);
+            } else {
+                parts.cupLiquid.visible = false;
+            }
+
+            const showSteam = appState.cupLevel > 0.2;
+            parts.steamParticles.forEach(s => {
+                if (showSteam) {
+                    s.visible = true;
+                    s.userData.phase = (s.userData.phase + dt * 0.45) % 1;
+                    const t = s.userData.phase;
+                    s.position.set(
+                        Math.sin(elapsed * 2 + t * 5) * 0.08 + s.userData.drift,
+                        0.68 + t * 0.75,
+                        Math.cos(elapsed * 2 + t * 4) * 0.06
+                    );
+                    const sc = 0.6 + t * 1.1;
+                    s.scale.set(sc, sc, sc);
+                    s.material.opacity = (1 - t) * 0.34;
+                } else {
+                    s.visible = false;
+                }
+            });
+
+            // 11) ĐÈN BÁO ĐỎ (Thiếu sữa) & ĐÈN BÁO VÀNG (Thiếu đường) hiệu ứng đèn tháp công nghiệp
+            const redError = isOn && (p === 'ERROR_MILK' || p === 'ERROR_BOTH');
+            const yellowError = isOn && (p === 'ERROR_SUGAR' || p === 'ERROR_BOTH');
+            const strobe = 0.55 + 0.45 * Math.sin(elapsed * 8.5);
+
+            // Đèn báo đỏ
+            parts.redLampMesh.material.emissiveIntensity = redError ? (2.8 * strobe) : 0.06;
+            parts.redLampMesh.material.opacity = redError ? 0.96 : 0.78;
+            parts.redLampCore.material.emissiveIntensity = redError ? (5.0 * strobe) : 0.05;
+            parts.redLampLight.intensity = redError ? (4.2 * strobe) : 0;
+            parts.redLampHalo.material.opacity = redError ? (0.88 * strobe) : 0;
+            const redHaloScale = 1.15 + 0.45 * strobe;
+            parts.redLampHalo.scale.set(redHaloScale, redHaloScale, 1);
+
+            // Đèn báo vàng
+            parts.yellowLampMesh.material.emissiveIntensity = yellowError ? (2.8 * strobe) : 0.06;
+            parts.yellowLampMesh.material.opacity = yellowError ? 0.96 : 0.78;
+            parts.yellowLampCore.material.emissiveIntensity = yellowError ? (5.0 * strobe) : 0.05;
+            parts.yellowLampLight.intensity = yellowError ? (4.2 * strobe) : 0;
+            parts.yellowLampHalo.material.opacity = yellowError ? (0.9 * strobe) : 0;
+            const yellowHaloScale = 1.15 + 0.45 * strobe;
+            parts.yellowLampHalo.scale.set(yellowHaloScale, yellowHaloScale, 1);
+        }
+
+        // -------------------------------------------------------------------------
+        // 7. ĐỒNG BỘ GIAO DIỆN BẢNG ĐIỀU KHIỂN TIẾNG VIỆT
+        // -------------------------------------------------------------------------
+        function updateUI() {
+            // Công tắc nguồn
+            const btnPower = document.getElementById('btn-power');
+            const powerLabel = document.getElementById('power-label');
+            const powerDesc = document.getElementById('power-desc');
+            if (appState.power) {
+                btnPower.classList.add('on', 'bg-emerald-500');
+                btnPower.classList.remove('bg-slate-300');
+                powerLabel.textContent = 'ON';
+                powerLabel.className = 'text-xs font-bold text-emerald-600';
+                powerDesc.textContent = 'Hệ thống đang cấp điện';
+            } else {
+                btnPower.classList.remove('on', 'bg-emerald-500');
+                btnPower.classList.add('bg-slate-300');
+                powerLabel.textContent = 'OFF';
+                powerLabel.className = 'text-xs font-bold text-slate-400';
+                powerDesc.textContent = 'Toàn bộ máy & đèn đã ngắt';
+            }
+
+            // Công tắc 3 trạng thái
+            const modeMap = { black: 'Cà phê đen', off: 'TẮT', milk: 'Cà phê sữa' };
+            document.getElementById('mode-readout').textContent = modeMap[appState.mode];
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const active = btn.dataset.mode === appState.mode;
+                btn.className = active
+                    ? 'mode-btn py-2 px-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition'
+                    : 'mode-btn py-2 px-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white/60 transition';
+            });
+
+            // Công tắc 2 trạng thái đường
+            document.getElementById('sweet-readout').textContent =
+                appState.sweetness === 'normal' ? 'BÌNH THƯỜNG (15g)' : 'ÍT NGỌT (6g)';
+            document.querySelectorAll('.sweet-btn').forEach(btn => {
+                const active = btn.dataset.sweet === appState.sweetness;
+                btn.className = active
+                    ? 'sweet-btn py-2 px-2 rounded-lg text-xs font-bold bg-white text-amber-800 shadow-sm transition'
+                    : 'sweet-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white/60 transition';
+            });
+
+            // Cảm biến ly
+            const cupBadge = document.getElementById('cup-sensor-badge');
+            const cupBtnText = document.getElementById('btn-cup-text');
+            const btnCup = document.getElementById('btn-toggle-cup');
+            if (appState.cupPresent) {
+                cupBadge.textContent = 'Đã phát hiện ly';
+                cupBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700';
+                cupBtnText.textContent = 'Lấy ly ra khỏi khay';
+                btnCup.className = 'w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-800 active:scale-[0.99] text-white shadow-sm transition flex items-center justify-center gap-2';
+            } else {
+                cupBadge.textContent = 'Chưa có ly';
+                cupBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-700';
+                cupBtnText.textContent = 'Đặt ly vào khay lấy cà phê';
+                btnCup.className = 'w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white shadow-sm transition flex items-center justify-center gap-2';
+            }
+
+            // Mức sữa
+            const milkText = document.getElementById('milk-status-text');
+            milkText.textContent = appState.milkOk ? 'Đủ (85%)' : 'Không đủ (10%)';
+            milkText.className = appState.milkOk ? 'font-bold text-emerald-600' : 'font-bold text-red-600';
+            document.querySelectorAll('.milk-btn').forEach(btn => {
+                const isOkBtn = btn.dataset.milk === 'ok';
+                const selected = (isOkBtn && appState.milkOk) || (!isOkBtn && !appState.milkOk);
+                if (selected) {
+                    btn.className = isOkBtn
+                        ? 'milk-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition'
+                        : 'milk-btn py-1.5 rounded-lg text-xs font-bold bg-red-600 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'milk-btn py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+                }
+            });
+
+            // Mức đường
+            const sugarText = document.getElementById('sugar-status-text');
+            sugarText.textContent = appState.sugarOk ? 'Đủ (85%)' : 'Không đủ (12%)';
+            sugarText.className = appState.sugarOk ? 'font-bold text-emerald-600' : 'font-bold text-amber-600';
+            document.querySelectorAll('.sugar-btn').forEach(btn => {
+                const isOkBtn = btn.dataset.sugar === 'ok';
+                const selected = (isOkBtn && appState.sugarOk) || (!isOkBtn && !appState.sugarOk);
+                if (selected) {
+                    btn.className = isOkBtn
+                        ? 'sugar-btn py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition'
+                        : 'sugar-btn py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'sugar-btn py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+                }
+            });
+
+            // Thẻ hiển thị trạng thái hiện tại
+            const card = document.getElementById('status-card');
+            const badge = document.getElementById('status-badge');
+            const dot = document.getElementById('status-dot');
+            const badgeText = document.getElementById('status-badge-text');
+            const text = document.getElementById('status-text');
+            const sub = document.getElementById('status-subtext');
+
+            const statusConfig = {
+                OFF: {
+                    card: 'bg-slate-100 border-slate-200', badge: 'bg-slate-200 text-slate-600', dot: 'bg-slate-400',
+                    bText: 'TẮT', title: 'Đang tắt nguồn', desc: 'Bật công tắc nguồn để vận hành máy.', step: 0
+                },
+                IDLE: {
+                    card: 'bg-sky-50 border-sky-200', badge: 'bg-sky-100 text-sky-700', dot: 'bg-sky-500',
+                    bText: 'SẴN SÀNG',
+                    title: appState.mode === 'off' ? 'Đang chờ chọn chế độ' : `Sẵn sàng pha ${modeMap[appState.mode]}`,
+                    desc: appState.mode === 'off' ? 'Chọn Cà phê đen hoặc Cà phê sữa rồi nhấn Chạy.' : 'Nhấn "Chạy chu trình" để bắt đầu pha.',
+                    step: 0
+                },
+                CHECKING: {
+                    card: 'bg-indigo-50 border-indigo-200', badge: 'bg-indigo-100 text-indigo-700', dot: 'bg-indigo-500 animate-blink',
+                    bText: 'BƯỚC 1', title: 'Đang kiểm tra mức nguyên liệu...', desc: 'Kiểm tra cảm biến mức sữa và mức đường cát.', step: 1
+                },
+                FEED_COFFEE: {
+                    card: 'bg-amber-50 border-amber-200', badge: 'bg-amber-100 text-amber-800', dot: 'bg-amber-600 animate-blink',
+                    bText: 'BƯỚC 2', title: 'Đang bơm nước nóng chiết xuất cà phê...', desc: 'Bơm nước nóng áp suất cao đang cấp cà phê xuống hộp trộn.', step: 2
+                },
+                FEED_MILK: {
+                    card: 'bg-blue-50 border-blue-200', badge: 'bg-blue-100 text-blue-800', dot: 'bg-blue-500 animate-blink',
+                    bText: 'BƯỚC 2', title: 'Đang bơm sữa vào hộp chứa...', desc: 'Bơm đẩy sữa hoạt động cấp dòng sữa trắng vào hộp trộn.', step: 2
+                },
+                FEED_SUGAR: {
+                    card: 'bg-yellow-50 border-yellow-200', badge: 'bg-yellow-100 text-yellow-800', dot: 'bg-yellow-500 animate-blink',
+                    bText: 'BƯỚC 2',
+                    title: appState.activeSweetSnapshot === 'normal' ? 'Đang xả đường (BÌNH THƯỜNG)...' : 'Đang xả đường (ÍT NGỌT)...',
+                    desc: appState.activeSweetSnapshot === 'normal' ? 'Van xả đường mở xả lượng đường tiêu chuẩn.' : 'Van xả đường mở thời gian ngắn theo mức Ít ngọt.',
+                    step: 2
+                },
+                MIXING: {
+                    card: 'bg-teal-50 border-teal-200', badge: 'bg-teal-100 text-teal-800', dot: 'bg-teal-500 animate-blink',
+                    bText: 'BƯỚC 3', title: 'Đang khuấy đều hỗn hợp...', desc: 'Mô tơ và cánh khuấy quay đều hòa trộn hương vị.', step: 3
+                },
+                WAIT_CUP: {
+                    card: 'bg-orange-50 border-orange-300', badge: 'bg-orange-100 text-orange-800', dot: 'bg-orange-500 animate-blink',
+                    bText: 'CHỜ LY', title: 'Chờ đặt ly vào vị trí lấy cà phê...', desc: 'Cảm biến chưa thấy ly — giữ khóa van xả an toàn.', step: 4
+                },
+                DISPENSING: {
+                    card: 'bg-emerald-50 border-emerald-200', badge: 'bg-emerald-100 text-emerald-800', dot: 'bg-emerald-500 animate-blink',
+                    bText: 'BƯỚC 4', title: 'Đang xả cà phê thành phẩm ra ly...', desc: 'Cảm biến xác nhận có ly — mở van xả đáy hộp trộn.', step: 4
+                },
+                DONE: {
+                    card: 'bg-emerald-100/80 border-emerald-300', badge: 'bg-emerald-600 text-white', dot: 'bg-white',
+                    bText: 'HOÀN TẤT', title: 'Hoàn thành! Mời thưởng thức', desc: 'Đã đóng van xả. Nhấn Reset hoặc Chạy để pha ly mới.', step: 5
+                },
+                ERROR_MILK: {
+                    card: 'bg-red-50 border-red-300', badge: 'bg-red-600 text-white', dot: 'bg-white animate-blink',
+                    bText: 'CẢNH BÁO', title: 'Dừng: Thiếu sữa', desc: 'Đèn đỏ bật sáng. Vui lòng bổ sung sữa trước khi chạy lại.', step: 1
+                },
+                ERROR_SUGAR: {
+                    card: 'bg-amber-50 border-amber-400', badge: 'bg-amber-500 text-white', dot: 'bg-white animate-blink',
+                    bText: 'CẢNH BÁO', title: 'Dừng: Thiếu đường', desc: 'Đèn vàng bật sáng. Vui lòng bổ sung đường cát.', step: 1
+                },
+                ERROR_BOTH: {
+                    card: 'bg-red-50 border-red-400', badge: 'bg-red-600 text-white', dot: 'bg-yellow-200 animate-blink',
+                    bText: 'CẢNH BÁO', title: 'Dừng: Thiếu sữa & Thiếu đường', desc: 'Đèn đỏ và đèn vàng cùng báo động. Bổ sung nguyên liệu.', step: 1
+                }
+            };
+
+            const cfg = statusConfig[appState.phase] || statusConfig.OFF;
+            card.className = `rounded-xl p-3 border transition-colors ${cfg.card}`;
+            badge.className = `inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full ${cfg.badge}`;
+            dot.className = `w-2 h-2 rounded-full ${cfg.dot}`;
+            badgeText.textContent = cfg.bText;
+            text.textContent = cfg.title;
+            sub.textContent = cfg.desc;
+
+            // Cập nhật thanh tiến trình 5 bước góc dưới trái
+            const isError = appState.phase.startsWith('ERROR');
+            document.querySelectorAll('.step-pill').forEach(pill => {
+                const s = parseInt(pill.dataset.step, 10);
+                if (cfg.step === 0) {
+                    pill.className = 'step-pill px-2 py-1 rounded-lg bg-slate-100 text-slate-500 transition';
+                } else if (isError && s === 1) {
+                    pill.className = 'step-pill px-2 py-1 rounded-lg bg-red-600 text-white shadow-sm transition';
+                } else if (s < cfg.step) {
+                    pill.className = 'step-pill px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 transition';
+                } else if (s === cfg.step) {
+                    pill.className = 'step-pill px-2 py-1 rounded-lg bg-teal-600 text-white shadow-sm transition';
+                } else {
+                    pill.className = 'step-pill px-2 py-1 rounded-lg bg-slate-100 text-slate-400 transition';
+                }
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // 8. GẮN SỰ KIỆN GIAO DIỆN NGƯỜI DÙNG
+        // -------------------------------------------------------------------------
+        function bindEvents() {
+            // Công tắc nguồn ON/OFF
+            document.getElementById('btn-power').addEventListener('click', () => {
+                appState.power = !appState.power;
+                if (!appState.power) {
+                    // Tắt nguồn đột ngột: dừng mọi bơm, van, mô tơ, đèn ngay lập tức
+                    appState.phase = 'OFF';
+                } else {
+                    appState.phase = 'IDLE';
+                    if (appState.mode !== 'off') {
+                        startCycle();
+                        return;
+                    }
+                }
+                updateUI();
+            });
+
+            // Công tắc 3 trạng thái: Cà phê đen / TẮT / Cà phê sữa
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nextMode = btn.dataset.mode;
+                    appState.mode = nextMode;
+
+                    if (!appState.power) {
+                        updateUI();
+                        return;
+                    }
+
+                    if (nextMode === 'off') {
+                        appState.phase = 'IDLE';
+                        updateUI();
+                    } else if (['IDLE', 'DONE', 'ERROR_MILK', 'ERROR_SUGAR', 'ERROR_BOTH'].includes(appState.phase)) {
+                        startCycle();
+                    } else {
+                        updateUI();
+                    }
+                });
+            });
+
+            // Công tắc 2 trạng thái mức đường: BÌNH THƯỜNG / ÍT NGỌT
+            document.querySelectorAll('.sweet-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.sweetness = btn.dataset.sweet;
+                    updateUI();
+                });
+            });
+
+            // Giả lập cảm biến đặt ly / lấy ly
+            document.getElementById('btn-toggle-cup').addEventListener('click', () => {
+                appState.cupPresent = !appState.cupPresent;
+                // Nếu lấy ly đầy ra sau khi hoàn tất thì làm trống ly mới khi đặt lại
+                if (!appState.cupPresent && appState.phase === 'DONE') {
+                    appState.cupLevel = 0;
+                }
+                updateUI();
+            });
+
+            // Mức sữa (đủ / không đủ)
+            document.querySelectorAll('.milk-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.milkOk = (btn.dataset.milk === 'ok');
+                    // Nếu đã bổ sung sữa khi đang báo lỗi thiếu sữa thì chuyển về sẵn sàng
+                    if (appState.milkOk && appState.phase === 'ERROR_MILK') {
+                        appState.phase = 'IDLE';
+                    } else if (appState.milkOk && appState.phase === 'ERROR_BOTH') {
+                        appState.phase = appState.sugarOk ? 'IDLE' : 'ERROR_SUGAR';
+                    }
+                    updateUI();
+                });
+            });
+
+            // Mức đường (đủ / không đủ)
+            document.querySelectorAll('.sugar-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.sugarOk = (btn.dataset.sugar === 'ok');
+                    if (appState.sugarOk && appState.phase === 'ERROR_SUGAR') {
+                        appState.phase = 'IDLE';
+                    } else if (appState.sugarOk && appState.phase === 'ERROR_BOTH') {
+                        appState.phase = appState.milkOk ? 'IDLE' : 'ERROR_MILK';
+                    }
+                    updateUI();
+                });
+            });
+
+            // Nút Chạy chu trình
+            document.getElementById('btn-start').addEventListener('click', () => {
+                startCycle();
+            });
+
+            // Nút Reset
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                resetCycle();
+            });
+
+            // Ẩn / hiện nhãn 3D
+            document.getElementById('btn-toggle-labels').addEventListener('click', (e) => {
+                appState.showLabels = !appState.showLabels;
+                e.currentTarget.innerHTML = appState.showLabels
+                    ? '<span>🏷️</span> <span>Ẩn nhãn</span>'
+                    : '<span>🏷️</span> <span>Hiện nhãn</span>';
+            });
+
+            // Đổi độ trong suốt vỏ máy
+            document.getElementById('btn-toggle-shell').addEventListener('click', (e) => {
+                appState.shellMode = (appState.shellMode + 1) % 3;
+                const modeTexts = ['Vỏ: Trong suốt', 'Vỏ: Bán trong suốt', 'Vỏ: Ẩn hoàn toàn'];
+                const opacities = [0.14, 0.34, 0.0];
+                e.currentTarget.innerHTML = `<span>🔍</span> <span>${modeTexts[appState.shellMode]}</span>`;
+                parts.shellPanels.forEach(panel => {
+                    panel.visible = appState.shellMode !== 2;
+                    panel.material.opacity = opacities[appState.shellMode];
+                });
+                if (parts.contrastBackplate) {
+                    parts.contrastBackplate.visible = appState.shellMode !== 2;
+                }
+            });
+
+            // Đặt lại góc nhìn chuẩn
+            document.getElementById('btn-reset-cam').addEventListener('click', () => {
+                camera.position.set(4.8, 4.9, 9.6);
+                controls.target.set(0.3, 3.1, 0);
+                controls.update();
+            });
+
+            // Thu gọn/mở bảng điều khiển trên màn hình điện thoại
+            const mobileBtn = document.getElementById('btn-mobile-panel');
+            const panel = document.getElementById('control-panel');
+            mobileBtn.addEventListener('click', () => {
+                panel.classList.toggle('hidden');
+            });
+        }
+
+        // Xử lý thay đổi kích thước cửa sổ trình duyệt
+        function onWindowResize() {
+            if (!camera || !renderer) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // -------------------------------------------------------------------------
+        // 9. VÒNG LẶP RENDER CHÍNH
+        // -------------------------------------------------------------------------
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.elapsedTime;
+
+            updateMachineState(dt);
+            updateVisuals(dt, elapsed);
+            controls.update();
+            renderer.render(scene, camera);
+            updateLabels();
+        }
+
+        // Khởi chạy toàn bộ ứng dụng sau khi tải xong tài nguyên
+        window.onload = function () {
+            try {
+                initThree();
+                bindEvents();
+                updateUI();
+                animate();
+            } catch (err) {
+                console.error('Lỗi khởi tạo mô phỏng 3D:', err);
+            }
+        };
+    </script>
+</body>
+</html>
