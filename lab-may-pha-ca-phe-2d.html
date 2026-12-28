@@ -1,0 +1,4519 @@
+
+  font-family: var(--font-mono);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.seg-btn.active {
+  background: var(--espresso);
+  color: #fffdf9;
+  box-shadow: 0 2px 6px rgba(43, 27, 19, 0.25);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.icon-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--espresso);
+}
+.icon-btn[aria-pressed="false"] {
+  opacity: 0.68;
+}
+
+/* ================= MAIN GRID ================= */
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(510px, 1.38fr) minmax(330px, 0.84fr) minmax(290px, 0.72fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-head h2 {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--espresso);
+  letter-spacing: -0.01em;
+}
+.card-sub {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* Preset chip buttons */
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.chip-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.chip-btn:hover {
+  background: var(--espresso);
+  color: #fff;
+  border-color: var(--espresso);
+}
+.chip-btn.warn-red:hover { background: var(--red); border-color: var(--red); }
+.chip-btn.warn-yellow:hover { background: var(--yellow); border-color: var(--yellow); }
+.chip-btn.warn-cup:hover { background: #c2410c; border-color: #c2410c; }
+.chip-btn.warn-water:hover { background: #0284c7; border-color: #0284c7; }
+.chip-btn.warn-temp:hover { background: #ea580c; border-color: #ea580c; }
+
+/* ================= LIVE ALARM INDICATOR RAIL ================= */
+.alarm-rail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.alarm-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  min-width: 0;
+  transition: all 0.2s ease;
+}
+.alarm-chip .chip-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9ca3af;
+  flex-shrink: 0;
+}
+.alarm-chip .chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alarm-chip strong {
+  color: var(--espresso);
+  font-weight: 700;
+}
+.alarm-chip[data-state="ok"] {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+.alarm-chip[data-state="ok"] .chip-led { background: #16a34a; }
+.alarm-chip[data-state="ok"] strong { color: #14532d; }
+
+.alarm-chip[data-state="warn"] {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #9a3412;
+}
+.alarm-chip[data-state="warn"] .chip-led {
+  background: #f97316;
+  animation: pulseDot 0.9s ease-in-out infinite;
+}
+.alarm-chip[data-state="warn"] strong { color: #7c2d12; }
+
+.alarm-chip[data-state="heating"] {
+  background: #fff7ed;
+  border-color: #fb923c;
+  color: #9a3412;
+}
+.alarm-chip[data-state="heating"] .chip-led {
+  background: #ea580c;
+  animation: pulseDot 0.5s ease-in-out infinite;
+}
+
+.alarm-chip[data-state="water-low"] {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #075985;
+  animation: bannerPulseWater 1.2s ease-in-out infinite;
+}
+.alarm-chip[data-state="water-low"] .chip-led {
+  background: #0284c7;
+  animation: pulseDot 0.5s ease-in-out infinite;
+}
+.alarm-chip[data-state="water-low"] strong { color: #0c4a6e; }
+
+.alarm-chip[data-state="red"] {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #991b1b;
+  animation: bannerPulseRed 1.2s ease-in-out infinite;
+}
+.alarm-chip[data-state="red"] .chip-led {
+  background: #dc2626;
+  animation: pulseDot 0.5s ease-in-out infinite;
+}
+.alarm-chip[data-state="red"] strong { color: #7f1d1d; }
+
+.alarm-chip[data-state="yellow"] {
+  background: #fefce8;
+  border-color: #facc15;
+  color: #854d0e;
+  animation: bannerPulseYellow 1.2s ease-in-out infinite;
+}
+.alarm-chip[data-state="yellow"] .chip-led {
+  background: #ca8a04;
+  animation: pulseDot 0.5s ease-in-out infinite;
+}
+.alarm-chip[data-state="yellow"] strong { color: #713f12; }
+
+.alarm-chip[data-state="cup"] {
+  background: #ffedd5;
+  border-color: #fb923c;
+  color: #9a3412;
+  animation: bannerPulseOrange 1.2s ease-in-out infinite;
+}
+.alarm-chip[data-state="cup"] .chip-led {
+  background: #ea580c;
+  animation: pulseDot 0.55s ease-in-out infinite;
+}
+.alarm-chip[data-state="cup"] strong { color: #7c2d12; }
+
+.alarm-chip[data-state="skip"] {
+  background: #f5f5f4;
+  border-color: #d6d3d1;
+  color: #57534e;
+}
+.alarm-chip[data-state="skip"] .chip-led { background: #a8a29e; }
+.alarm-chip[data-state="skip"] strong { color: #44403c; }
+
+/* ================= OPERATOR BANNER ================= */
+.operator-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.82rem;
+  line-height: 1.42;
+  min-height: 54px;
+  transition: all 0.2s ease;
+}
+.banner-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.banner-badge {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--espresso);
+  color: #fff;
+  letter-spacing: 0.03em;
+}
+.banner-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.banner-action-btn {
+  border: none;
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--espresso);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+  white-space: nowrap;
+}
+.banner-action-btn:hover { transform: translateY(-1px); opacity: 0.94; }
+.banner-action-btn.red { background: var(--red); }
+.banner-action-btn.yellow { background: #b45309; }
+.banner-action-btn.cup { background: #0f766e; }
+.banner-action-btn.water { background: #0284c7; }
+
+.operator-banner[data-tone="alarm-water"] { background: #e0f2fe; border-color: #38bdf8; color: #0c4a6e; animation: bannerPulseWater 1.3s ease-in-out infinite; }
+.operator-banner[data-tone="alarm-water"] .banner-badge { background: #0284c7; }
+.operator-banner[data-tone="heating"] { background: #fff7ed; border-color: #fb923c; color: #7c2d12; animation: bannerPulseOrange 1.3s ease-in-out infinite; }
+.operator-banner[data-tone="heating"] .banner-badge { background: #ea580c; }
+
+.operator-banner[data-tone="running"] { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+.operator-banner[data-tone="running"] .banner-badge { background: var(--blue); }
+.operator-banner[data-tone="wait"] { background: #fff7ed; border-color: #fdba74; color: #7c2d12; }
+.operator-banner[data-tone="wait"] .banner-badge { background: #c2410c; }
+.operator-banner[data-tone="alarm-red"] { background: #fef2f2; border-color: #f87171; color: #7f1d1d; animation: bannerPulseRed 1.3s ease-in-out infinite; }
+.operator-banner[data-tone="alarm-red"] .banner-badge { background: var(--red); }
+.operator-banner[data-tone="alarm-yellow"] { background: #fefce8; border-color: #facc15; color: #713f12; animation: bannerPulseYellow 1.3s ease-in-out infinite; }
+.operator-banner[data-tone="alarm-yellow"] .banner-badge { background: var(--yellow); color: #fff; }
+.operator-banner[data-tone="done"] { background: #f0fdf4; border-color: #86efac; color: #14532d; }
+.operator-banner[data-tone="done"] .banner-badge { background: var(--green); }
+.operator-banner[data-tone="off"] { background: #f4f4f5; border-color: #d4d4d8; color: #3f3f46; }
+.operator-banner[data-tone="off"] .banner-badge { background: #52525b; }
+
+/* ================= SVG MACHINE STAGE ================= */
+.machine-stage {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #e1d5c4;
+  background: #faf6f0;
+}
+#machineSvg {
+  display: block;
+  width: 100%;
+  max-height: 455px;
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.lamp-halo { opacity: 0; transition: opacity 0.2s ease; }
+.lamp-bulb { transition: fill 0.2s ease; }
+
+#lampPower.on .lamp-halo { opacity: 0.9; }
+#lampPower.on .lamp-bulb { fill: #22c55e; stroke: #dcfce7; }
+
+#lampWater.low .lamp-halo { opacity: 1; animation: lampBlink 0.6s ease-in-out infinite; }
+#lampWater.low .lamp-bulb { fill: #0ea5e9; stroke: #e0f2fe; animation: bulbFlashWater 0.6s ease-in-out infinite; }
+#lampWater.ok .lamp-bulb { fill: #0284c7; stroke: #bae6fd; }
+
+#lampTemp.cold .lamp-halo { opacity: 0.95; animation: lampBlink 0.7s ease-in-out infinite; }
+#lampTemp.cold .lamp-bulb { fill: #f97316; stroke: #ffedd5; }
+#lampTemp.ok .lamp-bulb { fill: #22c55e; stroke: #dcfce7; }
+
+#lampRed.on .lamp-halo { opacity: 1; animation: lampBlink 0.65s ease-in-out infinite; }
+#lampRed.on .lamp-bulb { fill: #ef4444; stroke: #fee2e2; animation: bulbFlashRed 0.65s ease-in-out infinite; }
+
+#lampYellow.on .lamp-halo { opacity: 1; animation: lampBlink 0.65s ease-in-out infinite; }
+#lampYellow.on .lamp-bulb { fill: #facc15; stroke: #fef9c3; animation: bulbFlashYellow 0.65s ease-in-out infinite; }
+
+#lampCup.on .lamp-halo { opacity: 1; animation: lampBlink 0.7s ease-in-out infinite; }
+#lampCup.on .lamp-bulb { fill: #f97316; stroke: #ffedd5; }
+
+#heatingCoil.heating {
+  stroke: #ef4444;
+  opacity: 1;
+  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.85));
+  animation: coilPulse 0.6s ease-in-out infinite alternate;
+}
+
+.bubble {
+  animation: bubbleRise 1.15s ease-in infinite;
+}
+.bubble.b2 { animation-delay: 0.3s; }
+.bubble.b3 { animation-delay: 0.65s; }
+.bubble.b4 { animation-delay: 0.9s; }
+
+.pipe-flow { transition: opacity 0.2s ease; }
+.pipe-flow.active {
+  opacity: 1 !important;
+  animation: dashMove 0.6s linear infinite;
+}
+
+.rotor-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin360 0.55s linear infinite;
+}
+
+.blades-spin {
+  transform-origin: 380px 358px;
+  animation: bladesShake 0.24s ease-in-out infinite alternate;
+}
+
+.drip-anim {
+  animation: dripFall 0.7s ease-in infinite;
+}
+
+.sugar-fall {
+  animation: sugarDrop 0.48s linear infinite;
+}
+
+.cup-zone {
+  cursor: pointer;
+  outline: none;
+}
+.cup-zone:hover #cupPlaceholder rect {
+  stroke: var(--copper);
+  fill: rgba(184, 111, 60, 0.08);
+}
+.cup-zone:focus-visible #cupPlaceholder rect {
+  stroke: var(--blue);
+  stroke-width: 2.5;
+}
+.cup-zone.prompt-cup #cupPlaceholder rect {
+  stroke: #dc2626;
+  fill: rgba(220, 38, 38, 0.07);
+  animation: pulseStroke 0.8s ease-in-out infinite;
+}
+
+.steam {
+  opacity: 0;
+  animation: steamRise 2.4s ease-in-out infinite;
+}
+.steam-2 { animation-delay: 0.7s; }
+.steam-3 { animation-delay: 1.4s; }
+
+/* ================= CONTROL DECK ================= */
+.control-deck {
+  display: grid;
+  grid-template-columns: 0.78fr 1.62fr 1.18fr;
+  gap: 9px;
+}
+
+.ctrl-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ctrl-box.attention {
+  border-color: var(--copper);
+  box-shadow: 0 0 0 3px rgba(184, 111, 60, 0.2);
+  animation: softGlow 1.1s ease-in-out infinite;
+}
+.ctrl-box.locked {
+  opacity: 0.78;
+}
+
+.ctrl-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.io-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+
+/* Power rocker switch */
+.power-switch {
+  border: 1px solid #d5c7b4;
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.pw-track {
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  position: relative;
+  transition: background 0.2s ease;
+}
+.pw-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s ease;
+}
+.pw-label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: #64748b;
+  min-width: 28px;
+}
+.power-switch[aria-checked="true"] {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+.power-switch[aria-checked="true"] .pw-track {
+  background: var(--green);
+}
+.power-switch[aria-checked="true"] .pw-thumb {
+  transform: translateX(20px);
+}
+.power-switch[aria-checked="true"] .pw-label {
+  color: #15803d;
+}
+
+/* 3-state selector */
+.tri-switch, .bi-switch {
+  display: grid;
+  background: #ece3d6;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.tri-switch { grid-template-columns: 1.15fr 0.72fr 1.15fr; }
+.bi-switch { grid-template-columns: 1fr 1fr; }
+
+.tri-btn, .bi-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 6px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.tri-btn:hover:not(:disabled), .bi-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--espresso);
+}
+.tri-btn.active, .bi-btn.active {
+  background: var(--espresso);
+  color: #fffdf9;
+  box-shadow: 0 2px 6px rgba(43, 27, 19, 0.24);
+}
+.tri-btn.active[data-mode="off"] {
+  background: #57534e;
+}
+.tri-btn:disabled, .bi-btn:disabled {
+  cursor: not-allowed;
+}
+
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.swatch.black { background: #3b1f10; }
+.swatch.milk { background: #d49f6c; }
+
+/* ================= SUPPLY STRIP ================= */
+.supply-strip {
+  display: grid;
+  grid-template-columns: 1.08fr 1.08fr 0.94fr;
+  gap: 9px;
+}
+.supply-strip.supply-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ctrl-box.not-used {
+  opacity: 0.62;
+  background: #f5f2ed;
+}
+.supply-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fcfaf6;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.supply-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.supply-head > span:first-child {
+  white-space: nowrap;
+}
+.supply-head strong {
+  font-family: var(--font-mono);
+  color: var(--espresso);
+  margin-left: 3px;
+  white-space: nowrap;
+}
+.mini-note {
+  font-size: 0.67rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.supply-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.supply-controls input[type="range"] {
+  flex: 1;
+  accent-color: var(--copper);
+  cursor: pointer;
+}
+.mini-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.mini-btn:hover {
+  background: var(--espresso);
+  color: #fff;
+  border-color: var(--espresso);
+}
+.cup-toggle-btn {
+  border: 1px solid var(--copper);
+  background: var(--copper-soft);
+  color: #7c3f18;
+  font-size: 0.77rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.cup-toggle-btn.has-cup {
+  background: var(--green-soft);
+  border-color: #86efac;
+  color: #166534;
+}
+.cup-toggle-btn:hover {
+  filter: brightness(0.96);
+}
+
+/* ================= PRIMARY ACTION BAR ================= */
+.action-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  flex: 1;
+  min-width: 200px;
+  border: none;
+  background: linear-gradient(135deg, #3c2519 0%, #6d4126 100%);
+  color: #fffdf9;
+  border-radius: 12px;
+  padding: 11px 18px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(58, 33, 18, 0.25);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.btn-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-secondary {
+  border: 1px solid #86efac;
+  background: var(--green-soft);
+  color: #166534;
+  border-radius: 12px;
+  padding: 11px 15px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.btn-secondary:hover { background: #bbf7d0; }
+
+.btn-ghost {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.btn-ghost:hover { background: var(--surface-2); color: var(--espresso); }
+
+/* ================= FLOWCHART PANEL ================= */
+.flowchart-panel {
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 28px);
+}
+.fc-head { align-items: center; }
+.mode-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.mode-check input { accent-color: var(--copper); cursor: pointer; }
+
+.fc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--border);
+}
+.fc-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.fc-legend .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.fc-legend .dot.idle { background: #e5ddd0; border: 1px solid #bfb19d; }
+.fc-legend .dot.active { background: #2563eb; box-shadow: 0 0 0 3px #bfdbfe; }
+.fc-legend .dot.done { background: #16a34a; }
+.fc-legend .dot.alarm { background: #dc2626; }
+
+.flowchart-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  flex: 1;
+}
+.flowchart-scroll svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.fc-node { cursor: pointer; transition: filter 0.2s ease; }
+.fc-node .fc-shape {
+  fill: #fffdf9;
+  stroke: #8c7a69;
+  stroke-width: 1.7;
+  transition: fill 0.22s ease, stroke 0.22s ease, stroke-width 0.22s ease;
+}
+.fc-node text {
+  fill: #2c2019;
+  font-family: var(--font-sans);
+  font-size: 9.8px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.fc-node.terminal .fc-shape {
+  fill: #2b1b13;
+  stroke: #2b1b13;
+}
+.fc-node.terminal text { fill: #fffdf9; font-weight: 800; font-size: 10.5px; letter-spacing: 0.04em; }
+
+.fc-node.done .fc-shape {
+  fill: #ecfdf5;
+  stroke: #16a34a;
+  stroke-width: 2;
+}
+.fc-node.done.terminal .fc-shape {
+  fill: #15803d;
+  stroke: #14532d;
+}
+.fc-node.active .fc-shape {
+  fill: #dbeafe;
+  stroke: #2563eb;
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.45));
+}
+.fc-node.active.terminal .fc-shape {
+  fill: #1d4ed8;
+  stroke: #93c5fd;
+}
+.fc-node.alarm-red .fc-shape {
+  fill: #fee2e2;
+  stroke: #dc2626;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 7px rgba(220, 38, 38, 0.45));
+}
+.fc-node.alarm-red text { fill: #7f1d1d; }
+.fc-node.alarm-yellow .fc-shape {
+  fill: #fef9c3;
+  stroke: #ca8a04;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 7px rgba(202, 138, 4, 0.45));
+}
+.fc-node.alarm-yellow text { fill: #713f12; }
+.fc-node.alarm-cup .fc-shape {
+  fill: #ffedd5;
+  stroke: #ea580c;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 7px rgba(234, 88, 12, 0.4));
+}
+.fc-node.alarm-off .fc-shape {
+  fill: #e4e4e7;
+  stroke: #52525b;
+  stroke-width: 2.5;
+}
+.fc-node.alarm-water .fc-shape {
+  fill: #e0f2fe;
+  stroke: #0284c7;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 7px rgba(2, 132, 199, 0.45));
+}
+.fc-node.alarm-water text { fill: #0c4a6e; }
+.fc-node.heating .fc-shape {
+  fill: #ffedd5;
+  stroke: #ea580c;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 7px rgba(234, 88, 12, 0.42));
+}
+.fc-node.heating text { fill: #7c2d12; }
+.fc-node.skipped .fc-shape {
+  fill: #f5f5f4;
+  stroke: #a8a29e;
+  stroke-dasharray: 4 3;
+}
+.fc-node.skipped text { fill: #78716c; }
+
+.fc-edge {
+  fill: none;
+  stroke: #b5a592;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease;
+}
+.fc-edge.active {
+  stroke: #2563eb;
+  stroke-width: 2.4;
+  stroke-dasharray: 6 4;
+  animation: dashMove 0.65s linear infinite;
+}
+.fc-edge.done {
+  stroke: #16a34a;
+  stroke-width: 2;
+}
+.fc-edge.alarm-red { stroke: #dc2626; stroke-width: 2.3; }
+.fc-edge.alarm-yellow { stroke: #ca8a04; stroke-width: 2.3; }
+.fc-edge.alarm-cup { stroke: #ea580c; stroke-width: 2.3; }
+.fc-edge.alarm-off { stroke: #52525b; stroke-width: 2.3; }
+.fc-edge.alarm-water { stroke: #0284c7; stroke-width: 2.3; }
+.fc-edge.alarm-heating { stroke: #ea580c; stroke-width: 2.3; }
+
+.fc-pill-text {
+  font-family: var(--font-mono);
+  font-size: 8.2px;
+  font-weight: 700;
+}
+
+/* ================= RIGHT INSPECTOR PANEL ================= */
+.inspector-panel {
+  position: sticky;
+  top: 14px;
+  max-height: calc(100vh - 28px);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 3px;
+  gap: 3px;
+}
+.tab-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 6px;
+  border-radius: 8px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+.tab-btn.active {
+  background: var(--espresso);
+  color: #fffdf9;
+}
+.count-pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+.tab-btn.active .count-pill {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+.tab-btn:not(.active) .count-pill {
+  background: #e2d7c7;
+  color: var(--ink-soft);
+}
+
+.tab-pane {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 3px;
+}
+.tab-pane.active {
+  display: flex;
+}
+
+/* Algorithm steps list */
+.algo-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.algo-step {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 10px;
+  background: #fcfaf6;
+  transition: all 0.2s ease;
+}
+.algo-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.algo-step-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--espresso);
+}
+.algo-badge {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #e7ddd0;
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+.algo-step p {
+  font-size: 0.73rem;
+  line-height: 1.44;
+  color: var(--ink-soft);
+}
+.algo-step.active {
+  background: #eff6ff;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.algo-step.active .algo-badge { background: var(--blue); color: #fff; }
+.algo-step.done {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+.algo-step.done .algo-badge { background: var(--green); color: #fff; }
+.algo-step.alarm-red {
+  background: #fef2f2;
+  border-color: #f87171;
+}
+.algo-step.alarm-red .algo-badge { background: var(--red); color: #fff; }
+.algo-step.alarm-yellow {
+  background: #fefce8;
+  border-color: #facc15;
+}
+.algo-step.alarm-yellow .algo-badge { background: var(--yellow); color: #fff; }
+.algo-step.alarm-cup {
+  background: #fff7ed;
+  border-color: #fb923c;
+}
+.algo-step.alarm-cup .algo-badge { background: #ea580c; color: #fff; }
+.algo-step.alarm-off {
+  background: #f4f4f5;
+  border-color: #a1a1aa;
+}
+.algo-step.alarm-off .algo-badge { background: #52525b; color: #fff; }
+.algo-step.alarm-water {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+}
+.algo-step.alarm-water .algo-badge { background: #0284c7; color: #fff; }
+.algo-step.heating {
+  background: #fff7ed;
+  border-color: #fb923c;
+}
+.algo-step.heating .algo-badge { background: #ea580c; color: #fff; }
+
+/* I/O Telemetry Grid */
+.io-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.io-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fcfaf6;
+}
+.io-meta strong {
+  display: block;
+  font-size: 0.77rem;
+  color: var(--espresso);
+}
+.io-meta code {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+}
+.io-state {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #ece5da;
+  color: #5c4b40;
+  white-space: nowrap;
+}
+.io-state.on { background: var(--green-soft); color: #166534; }
+.io-state.run { background: var(--blue-soft); color: #1d4ed8; }
+.io-state.red { background: var(--red-soft); color: #b91c1c; }
+.io-state.yellow { background: var(--yellow-soft); color: #854d0e; }
+.io-state.amber { background: var(--copper-soft); color: #9a3412; }
+
+/* Stats & Logs */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.stat-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 5px;
+  text-align: center;
+}
+.stat-box strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--espresso);
+}
+.stat-box span {
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.log-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.log-toolbar > div { display: flex; gap: 5px; }
+
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.73rem;
+}
+.log-item {
+  border-left: 3px solid #cbd5e1;
+  background: #fcfaf6;
+  border-radius: 0 8px 8px 0;
+  padding: 6px 9px;
+  line-height: 1.38;
+}
+.log-item .log-time {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+  margin-right: 6px;
+}
+.log-item.ok { border-left-color: var(--green); background: #f3fdf6; }
+.log-item.info { border-left-color: var(--blue); background: #f4f8ff; }
+.log-item.warn { border-left-color: var(--yellow); background: #fffdf0; }
+.log-item.err { border-left-color: var(--red); background: #fef4f4; }
+
+/* ================= MODAL & TOAST ================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 15, 10, 0.56);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 60;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal-card {
+  width: min(680px, 100%);
+  max-height: 86vh;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.modal-head h2 { font-size: 1.05rem; color: var(--espresso); }
+.modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.modal-body h3 {
+  font-size: 0.9rem;
+  color: var(--espresso);
+  margin: 4px 0 10px;
+}
+.spec-checklist {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.spec-checklist code {
+  font-family: var(--font-mono);
+  background: var(--surface-2);
+  padding: 1px 6px;
+  margin: 0 2px;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  color: var(--espresso);
+}
+.callout-note {
+  background: #fff8ed;
+  border: 1px solid #ecc99e;
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #5a3418;
+}
+
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--espresso);
+  color: #fffdf9;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  z-index: 80;
+  animation: toastIn 0.22s ease;
+}
+.toast[hidden] { display: none; }
+
+/* ================= KEYFRAMES ================= */
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.32); opacity: 0.65; }
+}
+@keyframes dashMove {
+  from { stroke-dashoffset: 36; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes spin360 {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes bladesShake {
+  from { transform: scaleX(0.32); }
+  to { transform: scaleX(1); }
+}
+@keyframes dripFall {
+  0% { transform: translateY(-3px); opacity: 0.9; }
+  100% { transform: translateY(8px); opacity: 0.2; }
+}
+@keyframes sugarDrop {
+  0% { transform: translateY(-6px); opacity: 0.1; }
+  30% { opacity: 1; }
+  100% { transform: translateY(38px); opacity: 0.1; }
+}
+@keyframes steamRise {
+  0% { transform: translateY(6px); opacity: 0; }
+  40% { opacity: 0.72; }
+  100% { transform: translateY(-16px); opacity: 0; }
+}
+@keyframes lampBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.28; }
+}
+@keyframes bulbFlashRed {
+  0%, 100% { fill: #ef4444; }
+  50% { fill: #fca5a5; }
+}
+@keyframes bulbFlashYellow {
+  0%, 100% { fill: #facc15; }
+  50% { fill: #fef9c3; }
+}
+@keyframes bulbFlashWater {
+  0%, 100% { fill: #0ea5e9; }
+  50% { fill: #bae6fd; }
+}
+@keyframes coilPulse {
+  from { stroke: #f97316; }
+  to { stroke: #dc2626; }
+}
+@keyframes bubbleRise {
+  0% { transform: translateY(6px); opacity: 0.2; }
+  50% { opacity: 0.9; }
+  100% { transform: translateY(-38px); opacity: 0; }
+}
+@keyframes bannerPulseWater {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.24); }
+  50% { box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.12); }
+}
+@keyframes bannerPulseOrange {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.24); }
+  50% { box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.12); }
+}
+@keyframes bannerPulseRed {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.22); }
+  50% { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12); }
+}
+@keyframes bannerPulseYellow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(202, 138, 4, 0.24); }
+  50% { box-shadow: 0 0 0 4px rgba(202, 138, 4, 0.12); }
+}
+@keyframes softGlow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(184, 111, 60, 0.18); }
+  50% { box-shadow: 0 0 0 5px rgba(184, 111, 60, 0.26); }
+}
+@keyframes pulseStroke {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.35; }
+}
+@keyframes toastIn {
+  from { transform: translate(-50%, 12px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1320px) {
+  .workbench {
+    grid-template-columns: 1.25fr 0.9fr;
+  }
+  .inspector-panel {
+    grid-column: 1 / -1;
+    position: static;
+    max-height: none;
+  }
+  .flowchart-panel {
+    position: static;
+    max-height: 760px;
+  }
+  .alarm-rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .supply-strip.supply-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .algo-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .io-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .workbench {
+    grid-template-columns: 1fr;
+  }
+  .control-deck,
+  .supply-strip,
+  .supply-strip.supply-4,
+  .alarm-rail {
+    grid-template-columns: 1fr;
+  }
+  .flowchart-panel {
+    max-height: 620px;
+  }
+  .btn-label { display: none; }
+}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="#2b1b13" />
+            <path d="M10 15h12v7a6 6 0 0 1-12 0v-7Z" fill="#f5e6d3" />
+            <path d="M22 16.5h2a2.5 2.5 0 0 1 0 5h-2" stroke="#d49562" stroke-width="2" stroke-linecap="round" />
+            <path d="M13 11.5c0-1.5 1.5-1.5 1.5-3M17 11.5c0-1.5 1.5-1.5 1.5-3" stroke="#d49562" stroke-width="1.8" stroke-linecap="round" />
+            <rect x="9" y="28.2" width="14" height="2" rx="1" fill="#d49562" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Mô Phỏng Máy Pha Cà Phê Tự Động</h1>
+          <p class="subtitle">Bài tập thực hành nhóm 2026 &bull; Mô phỏng trực quan Lưu đồ &amp; Giải thuật 10 bước</p>
+        </div>
+      </div>
+
+      <div class="topbar-status" id="globalStatusPill" data-tone="idle">
+        <span class="status-dot"></span>
+        <span id="globalStatusText">Bước 1 &bull; Sẵn sàng (Nguồn OFF)</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="Tốc độ mô phỏng">
+          <button type="button" class="seg-btn active" data-speed="1">1&times;</button>
+          <button type="button" class="seg-btn" data-speed="2">2&times;</button>
+          <button type="button" class="seg-btn" data-speed="4">4&times;</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="soundToggleBtn" title="Bật/tắt âm thanh mô phỏng" aria-pressed="true">
+          <svg id="soundIconOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="btn-label">Âm thanh</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="specModalBtn" title="Xem đề bài gốc và đối chiếu lưu đồ">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span class="btn-label">Đề &amp; Đối chiếu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKBENCH -->
+    <main class="workbench">
+      <!-- LEFT COLUMN: COFFEE MACHINE SCHEMATIC + HARDWARE PANEL -->
+      <section class="card machine-panel">
+        <div class="card-head">
+          <div>
+            <h2>Sơ đồ mặt cắt máy pha cà phê</h2>
+            <p class="card-sub">Tương tác trực tiếp: nhấn vào khay ly để đặt/lấy ly, hoặc chỉnh mức sữa/đường bên dưới</p>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="chip-btn" id="presetReady" title="Nạp đầy nguyên liệu, nước nóng đủ nhiệt và đặt ly">Sẵn sàng pha</button>
+            <button type="button" class="chip-btn warn-water" id="presetNoWater" title="Giả lập hết nước để thử cảnh báo hết nước">Thử hết nước</button>
+            <button type="button" class="chip-btn warn-temp" id="presetColdWater" title="Giả lập nước nguội để thử đun sôi">Thử nước nguội</button>
+            <button type="button" class="chip-btn warn-red" id="presetNoMilk" title="Giả lập hết sữa để thử đèn đỏ">Thử hết sữa</button>
+            <button type="button" class="chip-btn warn-yellow" id="presetNoSugar" title="Giả lập hết đường để thử đèn vàng">Thử hết đường</button>
+            <button type="button" class="chip-btn warn-cup" id="presetNoCup" title="Lấy ly ra để thử cảnh báo chưa có ly">Thử thiếu ly</button>
+          </div>
+        </div>
+
+        <!-- LIVE ALARM INDICATOR RAIL (ALL 6 SENSORS / WARNINGS) -->
+        <div class="alarm-rail" aria-label="Bảng đèn báo và cảnh báo cảm biến">
+          <div class="alarm-chip" id="chipWater" data-state="ok">
+            <span class="chip-led"></span>
+            <span class="chip-label">Nước: <strong id="chipWaterText">600 ml</strong></span>
+          </div>
+          <div class="alarm-chip" id="chipTemp" data-state="warn">
+            <span class="chip-led"></span>
+            <span class="chip-label">Nhiệt: <strong id="chipTempText">32°C (Chưa đủ)</strong></span>
+          </div>
+          <div class="alarm-chip" id="chipMilk" data-state="ok">
+            <span class="chip-led"></span>
+            <span class="chip-label">Sữa (Đỏ): <strong id="chipMilkText">Đủ</strong></span>
+          </div>
+          <div class="alarm-chip" id="chipSugar" data-state="ok">
+            <span class="chip-led"></span>
+            <span class="chip-label">Đường (Vàng): <strong id="chipSugarText">Đủ</strong></span>
+          </div>
+          <div class="alarm-chip" id="chipCup" data-state="ok">
+            <span class="chip-led"></span>
+            <span class="chip-label">Ly: <strong id="chipCupText">Đã có ly</strong></span>
+          </div>
+        </div>
+
+        <!-- LIVE OPERATOR BANNER (contextual alert / guidance) -->
+        <div class="operator-banner" id="operatorBanner" data-tone="info">
+          <div class="banner-body">
+            <span class="banner-badge" id="bannerBadge">BƯỚC 1</span>
+            <p id="bannerText">Hệ thống khởi tạo mặc định: Nguồn <strong>OFF</strong>, chọn cà phê <strong>TẮT</strong>, mức đường <strong>BÌNH THƯỜNG</strong>. Khi bật nguồn <strong>ON</strong>, máy sẽ kiểm tra mực nước nóng và nhiệt độ sôi (&ge; 90°C).</p>
+          </div>
+          <div class="banner-actions" id="bannerActions"></div>
+        </div>
+
+        <!-- INTERACTIVE SVG CUTAWAY -->
+        <div class="machine-stage">
+          <svg id="machineSvg" viewBox="0 0 760 560" role="img" aria-label="Sơ đồ mặt cắt hoạt động máy pha cà phê tự động">
+            <defs>
+              <!-- Chassis gradients -->
+              <linearGradient id="chassisGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3c2b22" />
+                <stop offset="50%" stop-color="#2a1d16" />
+                <stop offset="100%" stop-color="#1e140f" />
+              </linearGradient>
+              <linearGradient id="chassisInset" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f7f2eb" />
+                <stop offset="100%" stop-color="#eae0d2" />
+              </linearGradient>
+              <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#9ca3af" />
+                <stop offset="45%" stop-color="#e5e7eb" />
+                <stop offset="100%" stop-color="#6b7280" />
+              </linearGradient>
+              <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#9d5f32" />
+                <stop offset="45%" stop-color="#e0a46e" />
+                <stop offset="100%" stop-color="#7c4722" />
+              </linearGradient>
+              <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.92" />
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.95" />
+              </linearGradient>
+              <linearGradient id="milkGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#efe8da" />
+              </linearGradient>
+              <linearGradient id="sugarGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fffef9" />
+                <stop offset="100%" stop-color="#e6ddc8" />
+              </linearGradient>
+              <linearGradient id="glassReflect" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+                <stop offset="18%" stop-color="#ffffff" stop-opacity="0.08" />
+                <stop offset="86%" stop-color="#ffffff" stop-opacity="0.02" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.28" />
+              </linearGradient>
+              <linearGradient id="counterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d7c2aa" />
+                <stop offset="100%" stop-color="#b79b7d" />
+              </linearGradient>
+              <radialGradient id="redGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff5e5e" stop-opacity="0.95" />
+                <stop offset="55%" stop-color="#ef4444" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="yellowGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+                <stop offset="55%" stop-color="#eab308" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#eab308" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="greenGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#86efac" stop-opacity="0.95" />
+                <stop offset="55%" stop-color="#22c55e" stop-opacity="0.4" />
+                <stop offset="100%" stop-color="#22c55e" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="waterGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.95" />
+                <stop offset="55%" stop-color="#0284c7" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="orangeGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fdba74" stop-opacity="0.95" />
+                <stop offset="55%" stop-color="#f97316" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#f97316" stop-opacity="0" />
+              </radialGradient>
+
+              <!-- Clip paths for reservoirs, mixing chamber & cup -->
+              <clipPath id="clipWater"><rect x="68" y="88" width="106" height="106" rx="8" /></clipPath>
+              <clipPath id="clipMilk"><rect x="326" y="88" width="106" height="106" rx="8" /></clipPath>
+              <clipPath id="clipSugar"><rect x="578" y="88" width="106" height="106" rx="8" /></clipPath>
+              <clipPath id="clipMixTank"><rect x="284" y="274" width="192" height="108" rx="14" /></clipPath>
+              <clipPath id="clipCup">
+                <path d="M337 458 L423 458 L414 522 Q413 526 409 526 L351 526 Q347 526 346 522 Z" />
+              </clipPath>
+            </defs>
+
+            <!-- Studio subtle grid backdrop -->
+            <rect x="0" y="0" width="760" height="560" rx="16" fill="#faf6f0" />
+            <g opacity="0.35" stroke="#ded3c4" stroke-width="1">
+              <line x1="0" y1="80" x2="760" y2="80" />
+              <line x1="0" y1="160" x2="760" y2="160" />
+              <line x1="0" y1="240" x2="760" y2="240" />
+              <line x1="0" y1="320" x2="760" y2="320" />
+              <line x1="0" y1="400" x2="760" y2="400" />
+              <line x1="0" y1="480" x2="760" y2="480" />
+            </g>
+
+            <!-- Countertop surface -->
+            <rect x="0" y="532" width="760" height="28" fill="url(#counterGrad)" />
+            <line x1="0" y1="532" x2="760" y2="532" stroke="#9e7f61" stroke-width="2" />
+
+            <!-- Machine Outer Housing -->
+            <rect x="28" y="28" width="704" height="504" rx="26" fill="url(#chassisGrad)" />
+            <rect x="42" y="42" width="676" height="476" rx="18" fill="url(#chassisInset)" stroke="#5c4335" stroke-width="2" />
+
+            <!-- Top indicator rail (Power, Red Milk Alarm, Yellow Sugar Alarm) -->
+            <rect x="42" y="42" width="676" height="32" rx="16" fill="#271a14" />
+            <rect x="42" y="58" width="676" height="16" fill="#271a14" />
+            <text x="64" y="62" fill="#e5d3c0" font-size="11.5" font-weight="700" letter-spacing="0.06em">NHÓM 18 &bull; MÁY PHA CAFE</text>
+
+            <!-- Indicator lamps on top rail -->
+            <g id="lampPower" transform="translate(262, 58)">
+              <circle cx="0" cy="0" r="14" fill="url(#greenGlow)" class="lamp-halo" />
+              <circle cx="0" cy="0" r="6" class="lamp-bulb" fill="#2b3d30" stroke="#6b7280" stroke-width="1.2" />
+              <text x="10" y="3.8" fill="#e7dcd0" font-size="9.2" font-weight="700">NGUỒN</text>
+            </g>
+            <g id="lampWater" transform="translate(332, 58)">
+              <circle cx="0" cy="0" r="16" fill="url(#waterGlow)" class="lamp-halo" />
+              <circle cx="0" cy="0" r="6" class="lamp-bulb" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.2" />
+              <text x="10" y="3.8" fill="#bfdbfe" font-size="9.2" font-weight="700">NƯỚC</text>
+            </g>
+            <g id="lampTemp" transform="translate(396, 58)">
+              <circle cx="0" cy="0" r="16" fill="url(#orangeGlow)" class="lamp-halo" />
+              <circle cx="0" cy="0" r="6" class="lamp-bulb" fill="#431407" stroke="#fb923c" stroke-width="1.2" />
+              <text x="10" y="3.8" fill="#fed7aa" font-size="9.2" font-weight="700">NHIỆT</text>
+            </g>
+            <g id="lampRed" transform="translate(460, 58)">
+              <circle cx="0" cy="0" r="17" fill="url(#redGlow)" class="lamp-halo" />
+              <circle cx="0" cy="0" r="6.3" class="lamp-bulb" fill="#4a1d1d" stroke="#7f1d1d" stroke-width="1.3" />
+              <text x="10" y="3.8" fill="#fecaca" font-size="9.2" font-weight="700">ĐỎ (SỮA)</text>
+            </g>
+            <g id="lampYellow" transform="translate(534, 58)">
+              <circle cx="0" cy="0" r="17" fill="url(#yellowGlow)" class="lamp-halo" />
+              <circle cx="0" cy="0" r="6.3" class="lamp-bulb" fill="#4a3e16" stroke="#854d0e" stroke-width="1.3" />
+              <text x="10" y="3.8" fill="#fef08a" font-size="9.2" font-weight="700">VÀNG (ĐƯỜNG)</text>
+            </g>
+            <g id="lampCup" transform="translate(634, 58)">
+              <circle cx="0" cy="0" r="16" fill="url(#orangeGlow)" class="lamp-halo" />
+              <circle cx="0" cy="0" r="6" class="lamp-bulb" fill="#3f2718" stroke="#f97316" stroke-width="1.2" />
+              <text x="10" y="3.8" fill="#ffedd5" font-size="9.2" font-weight="700">CHƯA LY</text>
+            </g>
+
+            <!-- ================= PIPES (BACKGROUND) ================= -->
+            <!-- 1. Hot Water Pipe: Boiler -> Coffee Grounds -> Mixing Tank -->
+            <path id="pipeWaterBg" d="M121 196 L121 214 L182 214 L182 252 Q182 260 190 260 L204 260" fill="none" stroke="#c8bdb0" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+            <path id="pipeWaterInner" d="M121 196 L121 214 L182 214 L182 252 Q182 260 190 260 L204 260" fill="none" stroke="#e8dfd3" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+            <path id="flowWater" class="pipe-flow" d="M121 196 L121 214 L182 214 L182 252 Q182 260 190 260 L204 260" fill="none" stroke="#3b82f6" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round" opacity="0" />
+
+            <!-- Extracted coffee pipe: Filter -> Mixing Tank -->
+            <path id="pipeCoffeeBg" d="M236 286 L236 300 Q236 310 246 310 L284 310" fill="none" stroke="#c8bdb0" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+            <path id="pipeCoffeeInner" d="M236 286 L236 300 Q236 310 246 310 L284 310" fill="none" stroke="#e8dfd3" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+            <path id="flowCoffee" class="pipe-flow" d="M236 286 L236 300 Q236 310 246 310 L284 310" fill="none" stroke="#4a2511" stroke-width="5.5" stroke-dasharray="9 7" stroke-linecap="round" opacity="0" />
+
+            <!-- 2. Milk Pipe: Milk Tank -> Milk Pump -> Mixing Tank -->
+            <path id="pipeMilkBg" d="M379 196 L379 274" fill="none" stroke="#c8bdb0" stroke-width="12" stroke-linecap="round" />
+            <path id="pipeMilkInner" d="M379 196 L379 274" fill="none" stroke="#e8dfd3" stroke-width="7" stroke-linecap="round" />
+            <path id="flowMilk" class="pipe-flow" d="M379 196 L379 274" fill="none" stroke="#fffdf7" stroke-width="5.5" stroke-dasharray="10 7" stroke-linecap="round" opacity="0" />
+
+            <!-- 3. Sugar Chute: Sugar Hopper -> Sugar Valve -> Mixing Tank -->
+            <path id="pipeSugarBg" d="M631 196 L631 244 Q631 260 615 260 L446 260 Q436 260 436 270 L436 276" fill="none" stroke="#c8bdb0" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+            <path id="pipeSugarInner" d="M631 196 L631 244 Q631 260 615 260 L446 260 Q436 260 436 270 L436 276" fill="none" stroke="#f0e7db" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+            <path id="flowSugar" class="pipe-flow" d="M631 196 L631 244 Q631 260 615 260 L446 260 Q436 260 436 270 L436 276" fill="none" stroke="#eab308" stroke-width="4" stroke-dasharray="4 7" stroke-linecap="round" opacity="0" />
+
+            <!-- 4. Outlet Pipe: Mixing Tank -> Outlet Valve -> Dispensing Nozzle -->
+            <path id="pipeOutBg" d="M380 384 L380 432" fill="none" stroke="#9e8e7e" stroke-width="14" stroke-linecap="round" />
+            <path id="pipeOutInner" d="M380 384 L380 432" fill="none" stroke="#dfd4c6" stroke-width="8" stroke-linecap="round" />
+
+            <!-- ================= TANK 1: HOT WATER BOILER ================= -->
+            <g id="tankWater">
+              <rect x="64" y="84" width="114" height="114" rx="10" fill="#ffffff" stroke="#7c6756" stroke-width="2.5" />
+              <g clip-path="url(#clipWater)">
+                <rect id="waterFill" x="68" y="130" width="106" height="64" fill="url(#waterGrad)" />
+                <line id="waterSurface" x1="68" y1="130" x2="174" y2="130" stroke="#dbeafe" stroke-width="2" />
+                <!-- Boiling bubbles -->
+                <g id="waterBubbles" opacity="0">
+                  <circle class="bubble b1" cx="92" cy="176" r="2.8" fill="#ffffff" opacity="0.82" />
+                  <circle class="bubble b2" cx="116" cy="178" r="3.4" fill="#ffffff" opacity="0.78" />
+                  <circle class="bubble b3" cx="138" cy="175" r="2.5" fill="#ffffff" opacity="0.85" />
+                  <circle class="bubble b4" cx="152" cy="179" r="3.1" fill="#ffffff" opacity="0.76" />
+                </g>
+                <!-- MIN water sensor dashed line (120 ml out of 1000 ml) -->
+                <line x1="68" y1="181" x2="174" y2="181" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="5 3" />
+                <!-- Heating coil -->
+                <path id="heatingCoil" d="M84 186 L94 174 L104 186 L114 174 L124 186 L134 174 L144 186 L154 174" fill="none" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
+              </g>
+              <rect x="68" y="88" width="106" height="106" rx="8" fill="url(#glassReflect)" />
+              <rect x="74" y="79" width="94" height="8" rx="4" fill="#3c2b22" />
+              <!-- Water level sensor tag -->
+              <line x1="178" y1="181" x2="189" y2="181" stroke="#0284c7" stroke-width="2" />
+              <rect x="189" y="172" width="58" height="18" rx="4" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1" id="waterSensorTag" />
+              <text x="218" y="184.5" text-anchor="middle" fill="#0369a1" font-size="8.6" font-weight="700" id="waterSensorText">MIN 120ml</text>
+
+              <!-- Temperature sensor probe tag on top-right of boiler -->
+              <line x1="178" y1="118" x2="189" y2="118" stroke="#f97316" stroke-width="2" />
+              <rect x="189" y="109" width="76" height="18" rx="4" fill="#fff7ed" stroke="#fdba74" stroke-width="1" id="tempSensorTag" />
+              <text x="227" y="121.5" text-anchor="middle" fill="#c2410c" font-size="8.6" font-weight="700" id="tempSensorText">CB NHIỆT &ge;90°</text>
+
+              <text x="121" y="102" text-anchor="middle" fill="#1e3a5f" font-size="10.2" font-weight="800">BÌNH NƯỚC NÓNG</text>
+              <rect x="78" y="114" width="86" height="19" rx="5" fill="rgba(255,255,255,0.92)" stroke="#93c5fd" stroke-width="1" />
+              <text id="waterLevelLabel" x="121" y="127" text-anchor="middle" fill="#0f172a" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">600/1000ml</text>
+              <rect x="78" y="137" width="86" height="20" rx="5" fill="rgba(255,255,255,0.92)" stroke="#fdba74" stroke-width="1" />
+              <text id="waterTempLabel" x="121" y="150.5" text-anchor="middle" fill="#c2410c" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">32°C • Nguội</text>
+            </g>
+
+            <!-- High-Pressure Water Pump -->
+            <g id="pumpWater" transform="translate(121, 214)">
+              <circle cx="0" cy="0" r="17" fill="#3c2b22" stroke="#d49562" stroke-width="2.2" />
+              <g id="pumpWaterRotor">
+                <line x1="-9" y1="0" x2="9" y2="0" stroke="#e5d3c0" stroke-width="2.8" stroke-linecap="round" />
+                <line x1="0" y1="-9" x2="0" y2="9" stroke="#e5d3c0" stroke-width="2.8" stroke-linecap="round" />
+                <circle cx="0" cy="0" r="3" fill="#60a5fa" />
+              </g>
+              <rect x="-56" y="21" width="112" height="18" rx="5" fill="#fff7ed" stroke="#d4a373" stroke-width="1" />
+              <text x="0" y="33.5" text-anchor="middle" fill="#5c3a21" font-size="9.5" font-weight="700">Bơm nước áp suất cao</text>
+            </g>
+
+            <!-- Coffee Bean Brew Group / Filter Basket -->
+            <g id="brewGroup" transform="translate(204, 224)">
+              <!-- Funnel hopper with beans -->
+              <path d="M12 -14 L52 -14 L44 16 L20 16 Z" fill="#5c3a21" stroke="#3c2b22" stroke-width="2" />
+              <circle cx="22" cy="-5" r="3.5" fill="#2b170e" />
+              <circle cx="31" cy="-7" r="3.5" fill="#3b2012" />
+              <circle cx="40" cy="-4" r="3.5" fill="#2b170e" />
+              <circle cx="26" cy="2" r="3.2" fill="#462614" />
+              <circle cx="36" cy="3" r="3.2" fill="#2b170e" />
+              <!-- Pressurized chamber -->
+              <rect x="0" y="16" width="64" height="46" rx="8" fill="#4a372c" stroke="#2a1d16" stroke-width="2" />
+              <rect x="7" y="24" width="50" height="10" rx="3" fill="#2b170e" />
+              <line x1="7" y1="38" x2="57" y2="38" stroke="#d49562" stroke-width="2" stroke-dasharray="3 3" />
+              <rect x="7" y="42" width="50" height="14" rx="4" fill="#3e2416" id="brewGlowRect" />
+              <!-- Pressure droplets -->
+              <g id="brewDrips" opacity="0">
+                <circle cx="20" cy="49" r="2.2" fill="#92400e" />
+                <circle cx="32" cy="51" r="2.4" fill="#78350f" />
+                <circle cx="44" cy="49" r="2.2" fill="#92400e" />
+              </g>
+              <text x="32" y="76" text-anchor="middle" fill="#4a2c18" font-size="9.5" font-weight="700">Phin hạt cà phê</text>
+            </g>
+
+            <!-- ================= TANK 2: MILK RESERVOIR ================= -->
+            <g id="tankMilk">
+              <rect x="322" y="84" width="114" height="114" rx="10" fill="#ffffff" stroke="#7c6756" stroke-width="2.5" />
+              <g clip-path="url(#clipMilk)">
+                <rect id="milkFill" x="326" y="140" width="106" height="58" fill="url(#milkGrad)" />
+                <line id="milkSurface" x1="326" y1="140" x2="432" y2="140" stroke="#e5dccb" stroke-width="2" />
+                <!-- MIN sensor dashed line (60 ml out of 500 ml) -->
+                <line x1="326" y1="181" x2="432" y2="181" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 3" />
+              </g>
+              <rect x="326" y="88" width="106" height="106" rx="8" fill="url(#glassReflect)" />
+              <rect x="332" y="79" width="94" height="8" rx="4" fill="#3c2b22" />
+              <!-- Sensor tag on side -->
+              <line x1="436" y1="181" x2="447" y2="181" stroke="#dc2626" stroke-width="2" />
+              <rect x="447" y="172" width="52" height="18" rx="4" fill="#fef2f2" stroke="#fca5a5" stroke-width="1" id="milkSensorTag" />
+              <text x="473" y="184.5" text-anchor="middle" fill="#b91c1c" font-size="9" font-weight="700" id="milkSensorText">MIN 60ml</text>
+
+              <text x="379" y="102" text-anchor="middle" fill="#5c4636" font-size="10.5" font-weight="800">BÌNH SỮA TƯƠI</text>
+              <rect x="342" y="128" width="74" height="22" rx="6" fill="rgba(255,255,255,0.92)" stroke="#d6cfc2" stroke-width="1" />
+              <text id="milkLabel" x="379" y="143" text-anchor="middle" fill="#3c2b22" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">250/500ml</text>
+            </g>
+
+            <!-- Milk Pump -->
+            <g id="pumpMilk" transform="translate(379, 232)">
+              <circle cx="0" cy="0" r="16" fill="#3c2b22" stroke="#e5dccb" stroke-width="2.2" />
+              <g id="pumpMilkRotor">
+                <line x1="-8.5" y1="0" x2="8.5" y2="0" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round" />
+                <line x1="0" y1="-8.5" x2="0" y2="8.5" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round" />
+                <circle cx="0" cy="0" r="3" fill="#e5d3c0" />
+              </g>
+              <rect x="22" y="-10" width="66" height="18" rx="5" fill="#fffdf9" stroke="#d6cfc2" stroke-width="1" />
+              <text x="55" y="2.5" text-anchor="middle" fill="#4a372c" font-size="9.5" font-weight="700">Bơm sữa</text>
+            </g>
+
+            <!-- ================= TANK 3: SUGAR HOPPER ================= -->
+            <g id="tankSugar">
+              <rect x="574" y="84" width="114" height="114" rx="10" fill="#ffffff" stroke="#7c6756" stroke-width="2.5" />
+              <g clip-path="url(#clipSugar)">
+                <rect id="sugarFill" x="578" y="130" width="106" height="68" fill="url(#sugarGrad)" />
+                <g id="sugarCrystals" fill="#d9cbb0" opacity="0.75">
+                  <circle cx="596" cy="146" r="1.5" /><circle cx="618" cy="154" r="1.3" /><circle cx="645" cy="142" r="1.6" />
+                  <circle cx="662" cy="162" r="1.4" /><circle cx="608" cy="171" r="1.6" /><circle cx="634" cy="176" r="1.3" />
+                  <circle cx="654" cy="184" r="1.5" /><circle cx="590" cy="186" r="1.4" />
+                </g>
+                <!-- MIN sugar threshold line (updates dynamically for Binh Thuong 25g / It Ngot 10g) -->
+                <line id="sugarMinLine" x1="578" y1="181" x2="684" y2="181" stroke="#ca8a04" stroke-width="1.6" stroke-dasharray="5 3" />
+              </g>
+              <rect x="578" y="88" width="106" height="106" rx="8" fill="url(#glassReflect)" />
+              <rect x="584" y="79" width="94" height="8" rx="4" fill="#3c2b22" />
+              <line x1="574" y1="181" x2="563" y2="181" stroke="#ca8a04" stroke-width="2" />
+              <rect x="507" y="172" width="56" height="18" rx="4" fill="#fefce8" stroke="#fde047" stroke-width="1" id="sugarSensorTag" />
+              <text x="535" y="184.5" text-anchor="middle" fill="#a16207" font-size="9" font-weight="700" id="sugarSensorText">MIN 25g</text>
+
+              <text x="631" y="102" text-anchor="middle" fill="#5c4636" font-size="10.5" font-weight="800">HŨ ĐƯỜNG CÁT</text>
+              <rect x="594" y="128" width="74" height="22" rx="6" fill="rgba(255,255,255,0.92)" stroke="#e6d39c" stroke-width="1" />
+              <text id="sugarLabel" x="631" y="143" text-anchor="middle" fill="#3c2b22" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">120/200g</text>
+            </g>
+
+            <!-- Sugar Solenoid Valve -->
+            <g id="valveSugar" transform="translate(631, 228)">
+              <polygon points="-13,-10 0,0 -13,10" fill="#a16207" stroke="#5c3a06" stroke-width="1.5" id="valveSugarL" />
+              <polygon points="13,-10 0,0 13,10" fill="#a16207" stroke="#5c3a06" stroke-width="1.5" id="valveSugarR" />
+              <line x1="0" y1="0" x2="0" y2="-16" stroke="#5c3a06" stroke-width="2.2" />
+              <rect x="-10" y="-24" width="20" height="9" rx="2.5" fill="#78350f" id="valveSugarCoil" />
+              <rect x="-89" y="-9" width="72" height="18" rx="5" fill="#fefce8" stroke="#fde047" stroke-width="1" />
+              <text x="-53" y="3.5" text-anchor="middle" fill="#854d0e" font-size="9.5" font-weight="700">Van xả đường</text>
+            </g>
+
+            <!-- Falling sugar granules in tank -->
+            <g id="sugarParticles" opacity="0">
+              <circle cx="436" cy="278" r="2.1" fill="#fde047" />
+              <circle cx="431" cy="288" r="1.8" fill="#fef9c3" />
+              <circle cx="441" cy="296" r="2.2" fill="#facc15" />
+              <circle cx="434" cy="306" r="1.7" fill="#fffbeb" />
+            </g>
+
+            <!-- ================= CENTRAL MIXING TANK (HỘP CHỨA) ================= -->
+            <g id="mixingTankGroup">
+              <!-- Tank shadow -->
+              <rect x="282" y="276" width="196" height="112" rx="17" fill="#000000" opacity="0.06" />
+              <!-- Outer shell -->
+              <rect x="278" y="268" width="204" height="120" rx="16" fill="#fcfaf7" stroke="#5c4335" stroke-width="3" />
+              <g clip-path="url(#clipMixTank)">
+                <!-- Mixed beverage liquid -->
+                <rect id="mixLiquid" x="284" y="384" width="192" height="0" fill="#3a1e10" />
+                <ellipse id="mixWave" cx="380" cy="384" rx="98" ry="6" fill="#5b341e" opacity="0" />
+                <!-- Milk swirl layer when pumping milk -->
+                <ellipse id="mixMilkSwirl" cx="380" cy="350" rx="68" ry="12" fill="#fffdf5" opacity="0" />
+                <!-- Vortex arcs when mixing -->
+                <g id="mixVortex" opacity="0">
+                  <path d="M312 346 Q380 330 448 346" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M324 362 Q380 348 436 362" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round" />
+                </g>
+                <!-- Agitator shaft + spinning blades -->
+                <line x1="380" y1="274" x2="380" y2="364" stroke="#64748b" stroke-width="4.5" stroke-linecap="round" />
+                <g id="mixerBlades" transform="translate(380, 358)">
+                  <ellipse cx="-26" cy="0" rx="22" ry="5.5" fill="#475569" stroke="#1e293b" stroke-width="1.2" />
+                  <ellipse cx="26" cy="0" rx="22" ry="5.5" fill="#475569" stroke="#1e293b" stroke-width="1.2" />
+                  <circle cx="0" cy="0" r="6" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5" />
+                </g>
+              </g>
+              <!-- Glass sheen -->
+              <rect x="284" y="274" width="192" height="108" rx="14" fill="url(#glassReflect)" />
+              <!-- Label badge -->
+              <rect x="305" y="282" width="150" height="20" rx="10" fill="rgba(42,29,22,0.86)" />
+              <text x="380" y="295.5" text-anchor="middle" fill="#f7e7d4" font-size="10" font-weight="700" letter-spacing="0.04em">HỘP CHỨA HỖN HỢP</text>
+
+              <!-- Agitator Motor housing mounted on right side of tank -->
+              <g id="mixerMotorBadge" transform="translate(496, 304)">
+                <rect x="0" y="0" width="142" height="58" rx="10" fill="#fffdf9" stroke="#c8b9a6" stroke-width="1.8" />
+                <text x="12" y="20" fill="#5c4636" font-size="10.5" font-weight="800">MÔ TƠ KHUẤY</text>
+                <circle cx="122" cy="16" r="5.5" fill="#cbd5e1" id="mixerLed" />
+                <text x="12" y="39" fill="#3c2b22" font-size="12.5" font-family="JetBrains Mono, monospace" font-weight="700" id="mixerTimerText">DỪNG (5.0s)</text>
+                <rect x="12" y="45" width="118" height="5" rx="2.5" fill="#e7dfd3" />
+                <rect x="12" y="45" width="0" height="5" rx="2.5" fill="#0ea5e9" id="mixerProgressBar" />
+              </g>
+              <line x1="482" y1="333" x2="496" y2="333" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3 2" />
+
+              <!-- Mixing tank volume readout on left -->
+              <g transform="translate(104, 314)">
+                <rect x="0" y="0" width="160" height="48" rx="10" fill="#fffdf9" stroke="#c8b9a6" stroke-width="1.5" />
+                <text x="12" y="19" fill="#7c6756" font-size="9.5" font-weight="700">CHẾ ĐỘ ĐÃ LƯU</text>
+                <text id="savedRecipeText" x="12" y="37" fill="#2a1d16" font-size="11.2" font-weight="800">Chưa lưu</text>
+              </g>
+              <line x1="264" y1="338" x2="278" y2="338" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3 2" />
+            </g>
+
+            <!-- ================= OUTLET VALVE & TIMER ================= -->
+            <g id="outletValve" transform="translate(380, 410)">
+              <polygon points="-14,-11 0,0 -14,11" fill="#64748b" stroke="#334155" stroke-width="1.6" id="valveOutL" />
+              <polygon points="14,-11 0,0 14,11" fill="#64748b" stroke="#334155" stroke-width="1.6" id="valveOutR" />
+              <rect x="-26" y="-5" width="52" height="10" rx="5" fill="#475569" opacity="0.22" />
+            </g>
+            <!-- Outlet Valve Info Card -->
+            <g transform="translate(496, 386)">
+              <rect x="0" y="0" width="142" height="54" rx="10" fill="#fffdf9" stroke="#c8b9a6" stroke-width="1.8" />
+              <text x="12" y="19" fill="#5c4636" font-size="10.5" font-weight="800">VAN XẢ HỖN HỢP</text>
+              <circle cx="122" cy="15" r="5.5" fill="#cbd5e1" id="outletLed" />
+              <text x="12" y="37" fill="#3c2b22" font-size="12" font-family="JetBrains Mono, monospace" font-weight="700" id="outletTimerText">ĐÓNG (10.0s)</text>
+              <rect x="12" y="42" width="118" height="5" rx="2.5" fill="#e7dfd3" />
+              <rect x="12" y="42" width="0" height="5" rx="2.5" fill="#d97706" id="outletProgressBar" />
+            </g>
+            <line x1="396" y1="410" x2="496" y2="410" stroke="#9ca3af" stroke-width="2" stroke-dasharray="3 2" />
+
+            <!-- Nozzle -->
+            <path d="M366 430 L394 430 L388 441 L372 441 Z" fill="url(#brassGrad)" stroke="#5c3a21" stroke-width="1.5" />
+
+            <!-- Dispensing Liquid Stream -->
+            <rect id="pourStream" x="376" y="441" width="8" height="0" rx="4" fill="#3e2012" />
+
+            <!-- ================= DISPENSING BAY & CUP SENSOR ================= -->
+            <rect x="242" y="438" width="276" height="80" rx="10" fill="#e9e0d3" opacity="0.55" />
+            <!-- Optical IR Cup Sensor on left wall of bay -->
+            <g id="cupSensor" transform="translate(248, 488)">
+              <rect x="-8" y="-12" width="18" height="24" rx="4" fill="#334155" stroke="#0f172a" stroke-width="1.4" />
+              <circle cx="10" cy="0" r="3.5" fill="#ef4444" id="cupSensorEye" />
+              <!-- Laser beam -->
+              <line id="cupLaser" x1="12" y1="0" x2="256" y2="0" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4" opacity="0.8" />
+            </g>
+            <!-- Reflector on right wall -->
+            <rect x="504" y="478" width="8" height="20" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1" />
+
+            <!-- Sensor badge -->
+            <g transform="translate(76, 466)">
+              <rect x="0" y="0" width="152" height="44" rx="10" fill="#fffdf9" stroke="#c8b9a6" stroke-width="1.5" />
+              <text x="12" y="18" fill="#5c4636" font-size="10" font-weight="800">CẢM BIẾN PHÁT HIỆN LY</text>
+              <text id="cupSensorBadge" x="12" y="34" fill="#b91c1c" font-size="11.5" font-weight="800">CHƯA CÓ LY</text>
+            </g>
+
+            <!-- Interactive Cup Click Target Area -->
+            <g id="cupZone" class="cup-zone" tabindex="0" role="button" aria-label="Đặt hoặc lấy ly tại vị trí lấy cà phê">
+              <!-- Empty Tray Guide -->
+              <g id="cupPlaceholder">
+                <rect x="336" y="458" width="88" height="66" rx="10" fill="none" stroke="#9e8772" stroke-width="2" stroke-dasharray="6 5" />
+                <text x="380" y="489" text-anchor="middle" fill="#7c6756" font-size="11" font-weight="700">Nhấn để</text>
+                <text x="380" y="504" text-anchor="middle" fill="#7c6756" font-size="11" font-weight="700">đặt ly</text>
+              </g>
+
+              <!-- Actual Glass Coffee Cup -->
+              <g id="cupGraphic" opacity="0" style="transition: opacity 0.25s ease, transform 0.25s ease;">
+                <!-- Steam wisps (visible when filled) -->
+                <g id="cupSteam" opacity="0">
+                  <path class="steam steam-1" d="M364 452 Q358 441 366 432" fill="none" stroke="#a89886" stroke-width="2.2" stroke-linecap="round" />
+                  <path class="steam steam-2" d="M380 450 Q386 437 378 426" fill="none" stroke="#a89886" stroke-width="2.2" stroke-linecap="round" />
+                  <path class="steam steam-3" d="M396 452 Q390 441 398 432" fill="none" stroke="#a89886" stroke-width="2.2" stroke-linecap="round" />
+                </g>
+                <!-- Cup handle -->
+                <path d="M419 472 C440 472 440 508 416 508" fill="none" stroke="#d6cfc2" stroke-width="8" stroke-linecap="round" />
+                <path d="M419 472 C436 472 436 508 416 508" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+                <!-- Cup body -->
+                <path d="M336 457 L424 457 L415 523 Q414 527 409 527 L351 527 Q346 527 345 523 Z" fill="rgba(255,255,255,0.88)" stroke="#9ca3af" stroke-width="2.4" />
+                <g clip-path="url(#clipCup)">
+                  <rect id="cupLiquid" x="336" y="526" width="88" height="0" fill="#3a1e10" />
+                  <rect id="cupCrema" x="336" y="526" width="88" height="0" fill="#b47b47" opacity="0.85" />
+                </g>
+                <!-- Cup gloss -->
+                <path d="M346 462 L352 520" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.65" />
+                <text id="cupFillLabel" x="380" y="514" text-anchor="middle" fill="#6b5c4d" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="700">0%</text>
+              </g>
+              <!-- Invisible generous click hitbox -->
+              <rect x="315" y="452" width="130" height="78" fill="transparent" />
+            </g>
+
+            <!-- Drip Tray Grate -->
+            <rect x="294" y="526" width="172" height="10" rx="4" fill="#475569" stroke="#1e293b" stroke-width="1.5" />
+            <g stroke="#94a3b8" stroke-width="2">
+              <line x1="312" y1="528" x2="312" y2="534" /><line x1="328" y1="528" x2="328" y2="534" />
+              <line x1="344" y1="528" x2="344" y2="534" /><line x1="360" y1="528" x2="360" y2="534" />
+              <line x1="376" y1="528" x2="376" y2="534" /><line x1="392" y1="528" x2="392" y2="534" />
+              <line x1="408" y1="528" x2="408" y2="534" /><line x1="424" y1="528" x2="424" y2="534" />
+              <line x1="440" y1="528" x2="440" y2="534" />
+            </g>
+
+            <!-- Quick cup action hint -->
+            <g transform="translate(524, 466)">
+              <rect x="0" y="0" width="160" height="44" rx="10" fill="#fffdf9" stroke="#c8b9a6" stroke-width="1.5" />
+              <text x="12" y="18" fill="#5c4636" font-size="10" font-weight="800">CHU TRÌNH XỬ LÝ</text>
+              <text id="cycleCountText" x="12" y="34" fill="#3c2b22" font-size="11.5" font-family="JetBrains Mono, monospace" font-weight="700">Đã pha: 0 ly</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- PHYSICAL HARDWARE CONTROL DECK -->
+        <div class="control-deck">
+          <!-- Switch 1: Power ON/OFF -->
+          <div class="ctrl-box">
+            <div class="ctrl-title">
+              <span>1. Công tắc nguồn</span>
+              <code class="io-tag">ON / OFF</code>
+            </div>
+            <button type="button" class="power-switch" id="powerSwitchBtn" role="switch" aria-checked="false">
+              <span class="pw-track">
+                <span class="pw-thumb"></span>
+              </span>
+              <span class="pw-label" id="powerSwitchLabel">OFF</span>
+            </button>
+          </div>
+
+          <!-- Switch 2: 3-state Coffee Mode Selector -->
+          <div class="ctrl-box wide" id="modeControlBox">
+            <div class="ctrl-title">
+              <span>2. Công tắc chọn cà phê (3 trạng thái)</span>
+              <code class="io-tag">Mặc định: TẮT</code>
+            </div>
+            <div class="tri-switch" role="radiogroup" aria-label="Chọn chế độ pha cà phê">
+              <button type="button" class="tri-btn" data-mode="black" role="radio" aria-checked="false">
+                <span class="swatch black"></span>
+                Cà phê đen
+              </button>
+              <button type="button" class="tri-btn active" data-mode="off" role="radio" aria-checked="true">
+                TẮT
+              </button>
+              <button type="button" class="tri-btn" data-mode="milk" role="radio" aria-checked="false">
+                <span class="swatch milk"></span>
+                Cà phê sữa
+              </button>
+            </div>
+          </div>
+
+          <!-- Switch 3: 2-state Sugar Level -->
+          <div class="ctrl-box" id="sugarControlBox">
+            <div class="ctrl-title">
+              <span>3. Mức đường (2 trạng thái)</span>
+              <code class="io-tag" id="sugarModeHint">Mặc định: BÌNH THƯỜNG (chỉ Cà phê đen)</code>
+            </div>
+            <div class="bi-switch" role="radiogroup" aria-label="Chọn mức đường">
+              <button type="button" class="bi-btn active" data-sugar="normal" role="radio" aria-checked="true">Bình thường</button>
+              <button type="button" class="bi-btn" data-sugar="less" role="radio" aria-checked="false">Ít ngọt</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TANK & CUP MANAGEMENT STRIP -->
+        <div class="supply-strip supply-4">
+          <div class="supply-item">
+            <div class="supply-head">
+              <span>Nước nóng <strong id="waterValText">600 ml</strong></span>
+              <span class="mini-note" id="waterTempNote">Nhiệt: 32°C (Cần &ge; 90°C)</span>
+            </div>
+            <div class="supply-controls">
+              <input type="range" id="waterRange" min="0" max="1000" step="20" value="600" aria-label="Điều chỉnh lượng nước trong bình nóng" />
+              <button type="button" class="mini-btn" id="refillWaterBtn">+ Đầy</button>
+            </div>
+          </div>
+
+          <div class="supply-item">
+            <div class="supply-head">
+              <span>Bình sữa <strong id="milkValText">250 ml</strong></span>
+              <span class="mini-note">Mỗi ly sữa: 60 ml</span>
+            </div>
+            <div class="supply-controls">
+              <input type="range" id="milkRange" min="0" max="500" step="10" value="250" aria-label="Điều chỉnh lượng sữa trong bình" />
+              <button type="button" class="mini-btn" id="refillMilkBtn">+ Đầy</button>
+            </div>
+          </div>
+
+          <div class="supply-item">
+            <div class="supply-head">
+              <span>Hũ đường <strong id="sugarValText">120 g</strong></span>
+              <span class="mini-note" id="sugarNeedNote">Cần: 25 g (Cà phê đen)</span>
+            </div>
+            <div class="supply-controls">
+              <input type="range" id="sugarRange" min="0" max="200" step="5" value="120" aria-label="Điều chỉnh lượng đường trong hũ" />
+              <button type="button" class="mini-btn" id="refillSugarBtn">+ Đầy</button>
+            </div>
+          </div>
+
+          <div class="supply-item cup-item">
+            <div class="supply-head">
+              <span>Vị trí lấy cà phê</span>
+              <span class="mini-note" id="cupMiniState">Có ly trống</span>
+            </div>
+            <button type="button" class="cup-toggle-btn has-cup" id="toggleCupBtn">Nhấc ly khỏi khay</button>
+          </div>
+        </div>
+
+        <!-- PRIMARY ACTION BAR -->
+        <div class="action-bar">
+          <button type="button" class="btn-primary" id="startBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            <span id="startBtnLabel">Bắt đầu chu trình (START)</span>
+          </button>
+          <button type="button" class="btn-secondary" id="nextCupBtn" hidden>
+            Pha ly tiếp (Giữ nguồn ON)
+          </button>
+          <button type="button" class="btn-ghost" id="resetBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            Khởi tạo lại (Bước 1)
+          </button>
+        </div>
+      </section>
+
+      <!-- MIDDLE COLUMN: LIVE SYNCHRONIZED FLOWCHART -->
+      <section class="card flowchart-panel">
+        <div class="card-head fc-head">
+          <div>
+            <h2>Lưu đồ thuật toán trực tiếp</h2>
+            <p class="card-sub">Nút sáng &amp; mũi tên chạy theo đúng từng bước thực thi</p>
+          </div>
+          <label class="mode-check" title="Bật để thêm bước kiểm tra ly sớm trước khi bơm nước như hình lưu đồ tải lên">
+            <input type="checkbox" id="strictFlowchartCheck" />
+            <span>Kiểm tra ly sớm (Lưu đồ ảnh)</span>
+          </label>
+        </div>
+
+        <div class="fc-legend">
+          <span><i class="dot idle"></i> Chờ</span>
+          <span><i class="dot active"></i> Đang chạy</span>
+          <span><i class="dot done"></i> Đã qua</span>
+          <span><i class="dot alarm"></i> Dừng cảnh báo</span>
+        </div>
+
+        <div class="flowchart-scroll" id="flowchartContainer">
+          <!-- Dynamically generated crisp ISO SVG flowchart -->
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: ALGORITHM / I/O TELEMETRY / LOGS -->
+      <aside class="card inspector-panel">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="algo" role="tab" aria-selected="true">Giải thuật</button>
+          <button type="button" class="tab-btn" data-tab="io" role="tab" aria-selected="false">Thiết bị I/O</button>
+          <button type="button" class="tab-btn" data-tab="log" role="tab" aria-selected="false">Nhật ký <span class="count-pill" id="logCount">0</span></button>
+        </div>
+
+        <!-- TAB 1: 10-STEP ALGORITHM -->
+        <div class="tab-pane active" id="pane-algo" role="tabpanel">
+          <ol class="algo-list" id="algoList"></ol>
+        </div>
+
+        <!-- TAB 2: HARDWARE I/O MONITOR -->
+        <div class="tab-pane" id="pane-io" role="tabpanel">
+          <div class="io-grid" id="ioTable"></div>
+        </div>
+
+        <!-- TAB 3: EVENT LOG & STATS -->
+        <div class="tab-pane" id="pane-log" role="tabpanel">
+          <div class="stats-row">
+            <div class="stat-box">
+              <strong id="statTotal">0</strong>
+              <span>Tổng ly</span>
+            </div>
+            <div class="stat-box">
+              <strong id="statBlack">0</strong>
+              <span>Cà phê đen</span>
+            </div>
+            <div class="stat-box">
+              <strong id="statMilk">0</strong>
+              <span>Cà phê sữa</span>
+            </div>
+            <div class="stat-box">
+              <strong id="statAlarms">0</strong>
+              <span>Cảnh báo</span>
+            </div>
+          </div>
+          <div class="log-toolbar">
+            <span>Lịch sử thực thi</span>
+            <div>
+              <button type="button" class="mini-btn" id="copyLogBtn">Sao chép</button>
+              <button type="button" class="mini-btn" id="clearLogBtn">Xóa log</button>
+            </div>
+          </div>
+          <div class="log-list" id="logList"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL: PROBLEM STATEMENT & FLOWCHART COMPARISON -->
+  <div class="modal-backdrop" id="specModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="specModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="specModalTitle">Đề bài thực hành &amp; Đối chiếu lưu đồ</h2>
+          <p class="card-sub">BÀI TẬP THỰC HÀNH NHÓM 2026 — Đã ánh xạ đầy đủ 100% thành phần</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeSpecModalBtn" aria-label="Đóng hộp thoại">&times; Đóng</button>
+      </div>
+      <div class="modal-body">
+        <h3>1. Danh sách thành phần &amp; tính năng nâng cấp</h3>
+        <ul class="spec-checklist">
+          <li><strong>Công tắc nguồn (ON/OFF):</strong> Mặc định <code>OFF</code>. Kiểm tra tại Bước 2; nếu OFF báo <em>&ldquo;Máy trạng thái OFF&rdquo;</em>&nbsp;rồi dừng. Khi bật <code>ON</code>, máy tự kiểm tra ngay mực nước và nhiệt độ bình nước nóng.</li>
+          <li><strong>Bình nước nóng, cảm biến mực nước &amp; cảm biến nhiệt độ:</strong> Dung tích <code>0–1000 ml</code> (mỗi ly dùng <code>120 ml</code>). Thiếu nước &rarr; cảnh báo hết nước (không đun khô), chờ châm nước. Nước nguội (&lt; <code>90°C</code>) &rarr; cảnh báo chưa đủ nhiệt và tự động bật thanh nhiệt đun sôi trước khi pha.</li>
+          <li><strong>Công tắc 3 trạng thái chọn cà phê:</strong> <code>Cà phê đen</code> / <code>TẮT</code> / <code>Cà phê sữa</code> (mặc định <code>TẮT</code>). Nếu đang <code>TẮT</code>, chương trình quay lại chờ.</li>
+          <li><strong>Công tắc 2 trạng thái mức đường:</strong> <code>BÌNH THƯỜNG</code> / <code>ÍT NGỌT</code> (mặc định <code>BÌNH THƯỜNG</code>). <strong>Cà phê sữa đã có sữa nên tự động bỏ qua bước thêm đường.</strong></li>
+          <li><strong>Bơm nước nóng áp suất cao:</strong> Đẩy nước nóng qua phin hạt cà phê để chiết xuất cà phê vào hộp chứa (Bước 4).</li>
+          <li><strong>Bơm đẩy sữa &amp; cảm biến mức sữa:</strong> Chỉ hoạt động khi chọn <em>Cà phê sữa</em>. Thiếu sữa &rarr; dừng máy, <strong>đèn báo màu đỏ sáng</strong>, chờ người đứng quầy bổ sung (Bước 5).</li>
+          <li><strong>Van xả đường cát &amp; cảm biến mức đường:</strong> Chỉ chạy khi chọn <em>Cà phê đen</em>. Thiếu đường &rarr; dừng máy, <strong>đèn báo màu vàng sáng</strong>, chờ người đứng quầy bổ sung (Bước 6).</li>
+          <li><strong>Mô tơ khuấy hỗn hợp tại hộp chứa:</strong> Hoạt động đúng <code>t = 5s</code> rồi tự tắt (Bước 7).</li>
+          <li><strong>Cảm biến phát hiện ly &amp; đèn cảnh báo chưa có ly:</strong> Luôn hiển thị cảnh báo trên bảng cảnh báo khi thiếu ly; tại Bước 8 dừng lặp kiểm tra cho đến khi đặt ly.</li>
+          <li><strong>Van xả hỗn hợp ra ly:</strong> Mở đúng <code>t = 10s</code> để xả từ hộp chứa ra ly rồi đóng van (Bước 9).</li>
+        </ul>
+
+        <h3>2. Ghi chú đối chiếu giữa Lưu đồ ảnh và yêu cầu mở rộng</h3>
+        <div class="callout-note">
+          <p>Phiên bản hiện tại tích hợp đầy đủ <strong>10 bước chuẩn</strong> cùng các nâng cấp thực tế: <strong>kiểm tra nước nóng &amp; cảm biến nhiệt độ đun sôi (&ge; 90°C)</strong> ngay khi bật nguồn, <strong>bỏ qua bước đường khi chọn Cà phê sữa</strong>, và <strong>đèn cảnh báo chưa có ly</strong> trực tiếp trên thanh cảnh báo.</p>
+          <p style="margin-top:6px;">Bạn có thể bật ô <em>&ldquo;Kiểm tra ly sớm (Lưu đồ ảnh)&rdquo;</em>&nbsp;ở ngay dưới tiêu đề bảng lưu đồ để bổ sung bước kiểm tra ly trước khi chiết xuất giống hình lưu đồ phác thảo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+/* === audio.js === */
+/* Procedural Web Audio API sound effects — 100% offline, zero external assets */
+window.CoffeeAudio = (function () {
+  let ctx = null;
+  let enabled = true;
+  let activeLoop = null;
+
+  function ensureContext() {
+    if (!enabled) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function stopLoop() {
+    if (activeLoop) {
+      try {
+        activeLoop.stop();
+      } catch (_) {}
+      activeLoop = null;
+    }
+  }
+
+  function tone(freq, duration, type = "sine", gainPeak = 0.08, delay = 0) {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playNoiseLoop(freq = 600, q = 1.5, gainLevel = 0.022) {
+    stopLoop();
+    const c = ensureContext();
+    if (!c) return;
+    const bufferSize = c.sampleRate * 2;
+    const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const src = c.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+
+    const filter = c.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(0.0001, c.currentTime);
+    gain.gain.exponentialRampToValueAtTime(gainLevel, c.currentTime + 0.12);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(c.destination);
+    src.start();
+
+    activeLoop = {
+      stop() {
+        const t = c.currentTime;
+        gain.gain.cancelScheduledValues(t);
+        gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+        setTimeout(() => {
+          try { src.stop(); } catch (_) {}
+        }, 120);
+      }
+    };
+  }
+
+  return {
+    isEnabled: () => enabled,
+    setEnabled(val) {
+      enabled = !!val;
+      if (!enabled) stopLoop();
+    },
+    click() {
+      tone(520, 0.045, "triangle", 0.06);
+      tone(780, 0.03, "sine", 0.03, 0.02);
+    },
+    power(on) {
+      if (on) {
+        tone(330, 0.09, "triangle", 0.07);
+        tone(495, 0.12, "triangle", 0.07, 0.08);
+      } else {
+        stopLoop();
+        tone(360, 0.09, "triangle", 0.06);
+        tone(220, 0.14, "triangle", 0.05, 0.07);
+      }
+    },
+    cup(placed) {
+      if (placed) {
+        tone(280, 0.06, "sine", 0.08);
+        tone(640, 0.04, "triangle", 0.035, 0.02);
+      } else {
+        tone(420, 0.05, "sine", 0.045);
+      }
+    },
+    brewStart() {
+      playNoiseLoop(420, 1.1, 0.028);
+    },
+    milkStart() {
+      playNoiseLoop(780, 2.2, 0.02);
+    },
+    sugarStart() {
+      playNoiseLoop(2400, 1.4, 0.012);
+    },
+    mixerStart() {
+      stopLoop();
+      const c = ensureContext();
+      if (!c) return;
+      const osc = c.createOscillator();
+      const lfo = c.createOscillator();
+      const lfoGain = c.createGain();
+      const gain = c.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.value = 128;
+      lfo.frequency.value = 12;
+      lfoGain.gain.value = 14;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      const filter = c.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 460;
+      gain.gain.setValueAtTime(0.0001, c.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.032, c.currentTime + 0.15);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      osc.start();
+      lfo.start();
+      activeLoop = {
+        stop() {
+          const t = c.currentTime;
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+          setTimeout(() => {
+            try { osc.stop(); lfo.stop(); } catch (_) {}
+          }, 140);
+        }
+      };
+    },
+    pourStart() {
+      playNoiseLoop(1150, 0.9, 0.022);
+    },
+    stopMotor: stopLoop,
+    alarm(kind) {
+      stopLoop();
+      if (kind === "red") {
+        tone(880, 0.14, "square", 0.045, 0);
+        tone(660, 0.14, "square", 0.045, 0.18);
+      } else if (kind === "yellow") {
+        tone(740, 0.13, "triangle", 0.065, 0);
+        tone(587, 0.16, "triangle", 0.065, 0.17);
+      } else {
+        tone(520, 0.11, "sine", 0.065, 0);
+        tone(520, 0.11, "sine", 0.065, 0.16);
+      }
+    },
+    refill() {
+      tone(440, 0.07, "sine", 0.05, 0);
+      tone(587, 0.08, "sine", 0.05, 0.06);
+      tone(784, 0.12, "sine", 0.05, 0.12);
+    },
+    done() {
+      stopLoop();
+      tone(523.25, 0.14, "sine", 0.07, 0);
+      tone(659.25, 0.14, "sine", 0.07, 0.11);
+      tone(783.99, 0.24, "sine", 0.08, 0.22);
+    }
+  };
+})();
+  </script>
+  <script>
+/* === flowchart.js === */
+/* Crisp 100% planar ISO/ANSI SVG Flowchart with boiler water/temp checks & milk skip-sugar branch */
+window.CoffeeFlowchart = (function () {
+  const NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, parent) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      node.setAttribute(k, v);
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function buildGraph(strictEarlyCup) {
+    // 100% planar layout on width 520:
+    // Far-left rail x=14 for OFF -> STOP
+    // Left branch x=118 for Cà phê sữa (milk check -> red lamp -> pump milk -> skip sugar -> B7)
+    // Main spine cx=280 for Water -> Temp -> B3 -> B4 -> B5 -> Cà phê đen (B6 sugar / yellow lamp) -> B7 -> B8 -> B9 -> STOP
+    // Right column x=436 for alarms & loops
+    const cx = 278;
+    const milkX = 114;
+    const rightX = 434;
+    const nodes = [];
+    const edges = [];
+    let y = 26;
+
+    const add = (n) => { nodes.push(n); return n; };
+    const edge = (id, from, to, d, label, lx, ly, labelColor) => {
+      edges.push({ id, from, to, d, label, lx, ly, labelColor: labelColor || "#475569" });
+    };
+
+    // START
+    add({ id: "start", type: "terminal", x: cx, y, rx: 56, ry: 17, lines: ["START"], step: 1 });
+    const startBot = y + 17;
+    y += 56;
+
+    // B1: Init
+    add({
+      id: "b1", type: "rect", x: cx, y, w: 186, h: 44,
+      lines: ["B1: Khởi tạo mặc định", "Nguồn OFF • TẮT • Đường: BT"], step: 1
+    });
+    edge("e_start_b1", "start", "b1", `M${cx} ${startBot} L${cx} ${y - 22}`);
+    y += 72;
+
+    // B2: Nguồn ON?
+    const b2Y = y;
+    add({ id: "b2_dec", type: "diamond", x: cx, y: b2Y, hw: 64, hh: 24, lines: ["Nguồn ON?"], step: 2 });
+    add({
+      id: "b2_off", type: "para", x: 96, y: b2Y, w: 94, h: 38,
+      lines: ["Máy trạng", "thái OFF"], step: 2
+    });
+    edge("e_b1_b2", "b1", "b2_dec", `M${cx} ${b2Y - 50} L${cx} ${b2Y - 24}`);
+    edge("e_b2_no", "b2_dec", "b2_off", `M${cx - 64} ${b2Y} L148 ${b2Y}`, "NO", 182, b2Y - 7, "#52525b");
+    y += 70;
+
+    // B2+: Kiểm tra đủ nước nóng? (ngay khi bật nguồn!)
+    const wtrY = y;
+    add({ id: "b2_water", type: "diamond", x: cx, y: wtrY, hw: 72, hh: 26, lines: ["Đủ nước trong", "bình (≥120ml)?"], step: 2 });
+    add({
+      id: "b2_water_alarm", type: "rect", x: rightX, y: wtrY - 12, w: 122, h: 36,
+      lines: ["Cảnh báo hết nước", "Ngắt thanh nhiệt"], step: 2
+    });
+    add({
+      id: "b2_water_refill", type: "para", x: rightX, y: wtrY + 38, w: 118, h: 34,
+      lines: ["Người đứng quầy", "châm thêm nước"], step: 2
+    });
+    edge("e_b2_yes", "b2_dec", "b2_water", `M${cx} ${b2Y + 24} L${cx} ${wtrY - 26}`, "YES", cx + 18, b2Y + 36, "#16a34a");
+    edge("e_wtr_no", "b2_water", "b2_water_alarm", `M${cx + 72} ${wtrY} L362 ${wtrY} L362 ${wtrY - 12} L${rightX - 61} ${wtrY - 12}`, "NO", cx + 82, wtrY - 6, "#0284c7");
+    edge("e_wtra_r", "b2_water_alarm", "b2_water_refill", `M${rightX} ${wtrY + 6} L${rightX} ${wtrY + 21}`);
+    edge(
+      "e_wtr_loop", "b2_water_refill", "b2_water",
+      `M${rightX} ${wtrY + 55} L${rightX} ${wtrY + 64} Q${rightX} ${wtrY + 68} ${rightX - 6} ${wtrY + 68} L358 ${wtrY + 68} Q352 ${wtrY + 68} 352 ${wtrY + 62} L352 ${wtrY + 12} L${cx + 38} ${wtrY + 12}`,
+      "", 0, 0, "#0284c7"
+    );
+    y += 96;
+
+    // B2+: Cảm biến nhiệt độ nước (≥ 90°C)?
+    const tmpY = y;
+    add({ id: "b2_temp", type: "diamond", x: cx, y: tmpY, hw: 74, hh: 26, lines: ["CB nhiệt độ", "≥ 90°C?"], step: 2 });
+    add({
+      id: "b2_heat", type: "rect", x: rightX, y: tmpY, w: 124, h: 42,
+      lines: ["Cảnh báo chưa đủ nhiệt", "Đun sôi chờ ≥ 90°C"], step: 2
+    });
+    edge("e_wtr_yes", "b2_water", "b2_temp", `M${cx} ${wtrY + 26} L${cx} ${tmpY - 26}`, "YES", cx + 18, wtrY + 42, "#16a34a");
+    edge("e_tmp_no", "b2_temp", "b2_heat", `M${cx + 74} ${tmpY} L${rightX - 62} ${tmpY}`, "NO", cx + 86, tmpY - 6, "#ea580c");
+    edge(
+      "e_tmp_loop", "b2_heat", "b2_temp",
+      `M${rightX} ${tmpY - 21} L${rightX} ${tmpY - 36} Q${rightX} ${tmpY - 41} ${rightX - 8} ${tmpY - 41} L${cx + 6} ${tmpY - 41}`,
+      "đang đun", 386, tmpY - 46, "#ea580c"
+    );
+    y += 72;
+
+    // B3: Đọc công tắc chọn cà phê & mức đường
+    const b3InY = y;
+    add({
+      id: "b3_in", type: "para", x: cx, y: b3InY, w: 184, h: 40,
+      lines: ["B3: Đọc công tắc chọn cà phê", "& công tắc mức đường"], step: 3
+    });
+    edge("e_tmp_yes", "b2_temp", "b3_in", `M${cx} ${tmpY + 26} L${cx} ${b3InY - 20}`, "YES", cx + 18, tmpY + 40, "#16a34a");
+    y += 68;
+
+    // B3: Chế độ = Đen / Sữa?
+    const b3DecY = y;
+    add({ id: "b3_dec", type: "diamond", x: cx, y: b3DecY, hw: 70, hh: 24, lines: ["Chế độ =", "Đen / Sữa?"], step: 3 });
+    edge("e_b3in_dec", "b3_in", "b3_dec", `M${cx} ${b3InY + 20} L${cx} ${b3DecY - 24}`);
+    edge(
+      "e_b3_loop", "b3_dec", "b3_in",
+      `M${cx + 70} ${b3DecY} L404 ${b3DecY} Q412 ${b3DecY} 412 ${b3DecY - 8} L412 ${b3InY + 8} Q412 ${b3InY} 404 ${b3InY} L${cx + 96} ${b3InY}`,
+      "TẮT (chờ)", 378, b3DecY - 7, "#b45309"
+    );
+    y += 66;
+
+    // B3: Lưu chế độ & mức đường
+    const b3SaveY = y;
+    add({
+      id: "b3_save", type: "rect", x: cx, y: b3SaveY, w: 184, h: 36,
+      lines: ["Lưu chế độ & mức đường đã chọn"], step: 3
+    });
+    edge("e_b3_yes", "b3_dec", "b3_save", `M${cx} ${b3DecY + 24} L${cx} ${b3SaveY - 18}`, "YES", cx + 18, b3DecY + 35, "#16a34a");
+    y += 66;
+
+    // Optional early cup check (Lưu đồ ảnh)
+    let prevId = "b3_save";
+    let prevBot = b3SaveY + 18;
+    if (strictEarlyCup) {
+      const ecY = y + 8;
+      add({ id: "b4_cup_dec", type: "diamond", x: cx, y: ecY, hw: 74, hh: 26, lines: ["Có ly tại vị trí", "lấy cà phê?"], step: 4 });
+      add({ id: "b4_cup_warn", type: "para", x: rightX, y: ecY, w: 112, h: 38, lines: ["Cảnh báo:", "Chưa có ly!"], step: 4 });
+      edge("e_save_ec", prevId, "b4_cup_dec", `M${cx} ${prevBot} L${cx} ${ecY - 26}`);
+      edge("e_ec_no", "b4_cup_dec", "b4_cup_warn", `M${cx + 74} ${ecY} L${rightX - 60} ${ecY}`, "NO", cx + 86, ecY - 6, "#ea580c");
+      edge(
+        "e_ec_loop", "b4_cup_warn", "b4_cup_dec",
+        `M${rightX} ${ecY - 19} L${rightX} ${ecY - 36} Q${rightX} ${ecY - 41} ${rightX - 8} ${ecY - 41} L${cx + 6} ${ecY - 41}`,
+        "kiểm tra lại", 386, ecY - 46, "#ea580c"
+      );
+      prevId = "b4_cup_dec";
+      prevBot = ecY + 26;
+      y = ecY + 70;
+    }
+
+    // B4: Chiết xuất nước nóng áp suất cao
+    const b4Y = y;
+    add({
+      id: "b4", type: "rect", x: cx, y: b4Y, w: 186, h: 44,
+      lines: ["B4: Bơm nước nóng áp suất cao", "qua hạt cà phê vào hộp chứa"], step: 4
+    });
+    edge("e_prev_b4", prevId, "b4", `M${cx} ${prevBot} L${cx} ${b4Y - 22}`, strictEarlyCup ? "YES" : "", cx + 18, prevBot + 14, "#16a34a");
+    y += 72;
+
+    // B5: Chọn cà phê sữa? — PLANAR SPLIT:
+    //   LEFT (milkX): Cà phê sữa -> kiểm tra sữa -> đèn đỏ / bổ sung -> bơm sữa -> THẲNG tới B7 (bỏ qua đường!)
+    //   CENTER (cx): Cà phê đen -> B6 kiểm tra đường -> đèn vàng / bổ sung -> xả đường -> B7
+    const b5ModeY = y;
+    add({ id: "b5_mode", type: "diamond", x: cx, y: b5ModeY, hw: 70, hh: 25, lines: ["Chọn cà phê", "sữa?"], step: 5 });
+    edge("e_b4_b5", "b4", "b5_mode", `M${cx} ${b4Y + 22} L${cx} ${b5ModeY - 25}`);
+
+    // Left branch: B5 milk level check & alarm stacked cleanly under milkX
+    const b5LvlY = b5ModeY + 74;
+    add({ id: "b5_lvl", type: "diamond", x: milkX, y: b5LvlY, hw: 62, hh: 24, lines: ["Đủ lượng", "sữa?"], step: 5 });
+    add({
+      id: "b5_alarm", type: "rect", x: milkX, y: b5LvlY + 60, w: 118, h: 36,
+      lines: ["Dừng máy • Đèn ĐỎ", "Bổ sung sữa tươi"], step: 5
+    });
+    const b5PumpY = b5LvlY + 128;
+    add({
+      id: "b5_pump", type: "rect", x: milkX, y: b5PumpY, w: 126, h: 40,
+      lines: ["Bơm sữa vào hộp chứa", "(Không cần đường)"], step: 5
+    });
+
+    edge(
+      "e_b5m_yes", "b5_mode", "b5_lvl",
+      `M${cx - 70} ${b5ModeY} L${milkX} ${b5ModeY} L${milkX} ${b5LvlY - 24}`,
+      "YES (Sữa)", 162, b5ModeY - 7, "#16a34a"
+    );
+    // NO milk -> down to b5_alarm? Wait keep b5_pump directly under b5_lvl or alarm on side?
+    // Better: b5_lvl -> YES goes straight to b5_pump (bypassing b5_alarm to the left!).
+    // Actually put b5_alarm slightly lower-left OR simply route YES on inner edge (milkX+62 -> x=182 -> down to b5_pump)!
+    // Check overlap: x=182 is well between milkX right (176) and cx left diamond tip (210)! Wait give milkX=104, cx=286!
+    edge("e_b5l_no", "b5_lvl", "b5_alarm", `M${milkX} ${b5LvlY + 24} L${milkX} ${b5LvlY + 42}`, "NO", milkX - 16, b5LvlY + 34, "#dc2626");
+    edge(
+      "e_b5_loop", "b5_alarm", "b5_lvl",
+      `M${milkX - 59} ${b5LvlY + 60} L40 ${b5LvlY + 60} Q34 ${b5LvlY + 60} 34 ${b5LvlY + 54} L34 ${b5LvlY + 6} Q34 ${b5LvlY} 40 ${b5LvlY} L${milkX - 62} ${b5LvlY}`,
+      "lặp", 48, b5LvlY - 6, "#dc2626"
+    );
+    edge(
+      "e_b5l_yes", "b5_lvl", "b5_pump",
+      `M${milkX + 62} ${b5LvlY} L188 ${b5LvlY} Q194 ${b5LvlY} 194 ${b5LvlY + 6} L194 ${b5PumpY - 6} Q194 ${b5PumpY} 188 ${b5PumpY} L${milkX + 63} ${b5PumpY}`,
+      "YES", 184, b5LvlY - 7, "#16a34a"
+    );
+
+    // Center branch: B6 Sugar check (only for Cà phê đen!)
+    const b6LvlY = b5LvlY;
+    add({ id: "b6_lvl", type: "diamond", x: cx, y: b6LvlY, hw: 64, hh: 24, lines: ["Đủ lượng", "đường?"], step: 6 });
+    add({
+      id: "b6_alarm", type: "rect", x: rightX, y: b6LvlY - 12, w: 122, h: 36,
+      lines: ["Dừng máy", "Đèn báo VÀNG sáng"], step: 6
+    });
+    add({
+      id: "b6_refill", type: "para", x: rightX, y: b6LvlY + 38, w: 118, h: 34,
+      lines: ["Người đứng quầy", "bổ sung đường"], step: 6
+    });
+    const b6DispY = b5PumpY;
+    add({
+      id: "b6_disp", type: "rect", x: cx, y: b6DispY, w: 152, h: 40,
+      lines: ["B6: Xả đường cát", "theo mức đã chọn"], step: 6
+    });
+
+    edge("e_b5m_no", "b5_mode", "b6_lvl", `M${cx} ${b5ModeY + 25} L${cx} ${b6LvlY - 24}`, "NO (Đen)", cx + 29, b5ModeY + 38, "#475569");
+    edge("e_b6l_no", "b6_lvl", "b6_alarm", `M${cx + 64} ${b6LvlY} L362 ${b6LvlY} L362 ${b6LvlY - 12} L${rightX - 61} ${b6LvlY - 12}`, "NO", cx + 76, b6LvlY - 6, "#ca8a04");
+    edge("e_b6a_r", "b6_alarm", "b6_refill", `M${rightX} ${b6LvlY + 6} L${rightX} ${b6LvlY + 21}`);
+    edge(
+      "e_b6_loop", "b6_refill", "b6_lvl",
+      `M${rightX} ${b6LvlY + 55} L${rightX} ${b6LvlY + 64} Q${rightX} ${b6LvlY + 68} ${rightX - 6} ${b6LvlY + 68} L358 ${b6LvlY + 68} Q352 ${b6LvlY + 68} 352 ${b6LvlY + 62} L352 ${b6LvlY + 12} L${cx + 32} ${b6LvlY + 12}`,
+      "", 0, 0, "#ca8a04"
+    );
+    edge("e_b6l_yes", "b6_lvl", "b6_disp", `M${cx} ${b6LvlY + 24} L${cx} ${b6DispY - 20}`, "YES", cx + 18, b6LvlY + 52, "#16a34a");
+
+    // B7: Bật mô tơ khuấy t = 5s (both milk skip-sugar AND black sugar converge cleanly!)
+    const b7OnY = b6DispY + 68;
+    add({
+      id: "b7_on", type: "rect", x: cx, y: b7OnY, w: 176, h: 36,
+      lines: ["B7: Bật mô tơ khuấy (t = 5s)"], step: 7
+    });
+    edge("e_b6_b7", "b6_disp", "b7_on", `M${cx} ${b6DispY + 20} L${cx} ${b7OnY - 18}`);
+    edge(
+      "e_b5p_b7", "b5_pump", "b7_on",
+      `M${milkX} ${b5PumpY + 20} L${milkX} ${b7OnY - 8} Q${milkX} ${b7OnY} ${milkX + 8} ${b7OnY} L${cx - 88} ${b7OnY}`,
+      "bỏ qua đường", 148, b7OnY - 7, "#854d0e"
+    );
+    y = b7OnY + 54;
+
+    const b7OffY = y;
+    add({
+      id: "b7_off", type: "rect", x: cx, y: b7OffY, w: 148, h: 32,
+      lines: ["Tắt mô tơ khuấy"], step: 7
+    });
+    edge("e_b7on_off", "b7_on", "b7_off", `M${cx} ${b7OnY + 18} L${cx} ${b7OffY - 16}`);
+    y += 66;
+
+    // B8: Có ly tại vị trí lấy cà phê?
+    const b8Y = y;
+    add({ id: "b8_dec", type: "diamond", x: cx, y: b8Y, hw: 74, hh: 26, lines: ["Có ly tại vị trí", "lấy cà phê?"], step: 8 });
+    add({ id: "b8_warn", type: "para", x: rightX, y: b8Y, w: 112, h: 38, lines: ["Cảnh báo:", "Chưa có ly!"], step: 8 });
+    edge("e_b7_b8", "b7_off", "b8_dec", `M${cx} ${b7OffY + 16} L${cx} ${b8Y - 26}`);
+    edge("e_b8_no", "b8_dec", "b8_warn", `M${cx + 74} ${b8Y} L${rightX - 60} ${b8Y}`, "NO", cx + 86, b8Y - 6, "#ea580c");
+    edge(
+      "e_b8_loop", "b8_warn", "b8_dec",
+      `M${rightX} ${b8Y - 19} L${rightX} ${b8Y - 36} Q${rightX} ${b8Y - 41} ${rightX - 8} ${b8Y - 41} L${cx + 6} ${b8Y - 41}`,
+      "lặp kiểm tra", 384, b8Y - 46, "#ea580c"
+    );
+    y += 72;
+
+    // B9: Mở van xả t = 10s -> đóng
+    const b9OnY = y;
+    add({
+      id: "b9_on", type: "rect", x: cx, y: b9OnY, w: 184, h: 40,
+      lines: ["B9: Mở van xả hỗn hợp", "ra ly (t = 10s)"], step: 9
+    });
+    edge("e_b8_yes", "b8_dec", "b9_on", `M${cx} ${b8Y + 26} L${cx} ${b9OnY - 20}`, "YES", cx + 18, b8Y + 40, "#16a34a");
+    y += 58;
+
+    const b9OffY = y;
+    add({
+      id: "b9_off", type: "rect", x: cx, y: b9OffY, w: 148, h: 32,
+      lines: ["Đóng van xả hỗn hợp"], step: 9
+    });
+    edge("e_b9on_off", "b9_on", "b9_off", `M${cx} ${b9OnY + 20} L${cx} ${b9OffY - 16}`);
+    y += 58;
+
+    // STOP
+    const stopY = y;
+    add({ id: "stop", type: "terminal", x: cx, y: stopY, rx: 56, ry: 17, lines: ["STOP (B10)"], step: 10 });
+    edge("e_b9_stop", "b9_off", "stop", `M${cx} ${b9OffY + 16} L${cx} ${stopY - 17}`);
+
+    // Clean OFF bypass rail along far left X=14 straight into STOP (never touches any milk/sugar nodes!)
+    edge(
+      "e_off_stop", "b2_off", "stop",
+      `M48 ${b2Y} L22 ${b2Y} Q14 ${b2Y} 14 ${b2Y + 8} L14 ${stopY - 8} Q14 ${stopY} 22 ${stopY} L${cx - 56} ${stopY}`,
+      "", 0, 0, "#52525b"
+    );
+
+    return { width: 514, height: stopY + 34, nodes, edges };
+  }
+
+  let currentContainer = null;
+  let currentSvg = null;
+  let onNodeClickCb = null;
+
+  function render(container, strictEarlyCup, onNodeClick) {
+    currentContainer = container;
+    onNodeClickCb = onNodeClick;
+    const graph = buildGraph(strictEarlyCup);
+    container.innerHTML = "";
+
+    const svg = el("svg", {
+      viewBox: `0 0 ${graph.width} ${graph.height}`,
+      role: "img",
+      "aria-label": "Lưu đồ thuật toán máy pha cà phê"
+    }, container);
+    currentSvg = svg;
+
+    const defs = el("defs", {}, svg);
+    const markerColors = [
+      ["idle", "#b5a592"],
+      ["active", "#2563eb"],
+      ["done", "#16a34a"],
+      ["red", "#dc2626"],
+      ["yellow", "#ca8a04"],
+      ["cup", "#ea580c"],
+      ["off", "#52525b"],
+      ["water", "#0284c7"],
+      ["heating", "#ea580c"]
+    ];
+    for (const [key, color] of markerColors) {
+      const m = el("marker", {
+        id: `fcArrow-${key}`,
+        viewBox: "0 0 10 10",
+        refX: "8.5",
+        refY: "5",
+        markerWidth: "5.8",
+        markerHeight: "5.8",
+        orient: "auto-start-reverse"
+      }, defs);
+      el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: color }, m);
+    }
+
+    const edgeLayer = el("g", { class: "fc-edges" }, svg);
+    for (const e of graph.edges) {
+      el("path", {
+        id: `fc-edge-${e.id}`,
+        class: "fc-edge",
+        d: e.d,
+        "marker-end": "url(#fcArrow-idle)"
+      }, edgeLayer);
+
+      if (e.label) {
+        el("text", {
+          x: e.lx,
+          y: e.ly,
+          "text-anchor": "middle",
+          class: "fc-pill-text",
+          fill: e.labelColor
+        }, edgeLayer).textContent = e.label;
+      }
+    }
+
+    const nodeLayer = el("g", { class: "fc-nodes" }, svg);
+    for (const n of graph.nodes) {
+      const g = el("g", {
+        id: `fc-node-${n.id}`,
+        class: `fc-node ${n.type}`,
+        "data-step": n.step
+      }, nodeLayer);
+
+      if (n.type === "terminal") {
+        el("ellipse", { class: "fc-shape", cx: n.x, cy: n.y, rx: n.rx, ry: n.ry }, g);
+      } else if (n.type === "rect") {
+        el("rect", {
+          class: "fc-shape",
+          x: n.x - n.w / 2, y: n.y - n.h / 2,
+          width: n.w, height: n.h, rx: 6
+        }, g);
+      } else if (n.type === "diamond") {
+        const pts = `${n.x},${n.y - n.hh} ${n.x + n.hw},${n.y} ${n.x},${n.y + n.hh} ${n.x - n.hw},${n.y}`;
+        el("polygon", { class: "fc-shape", points: pts }, g);
+      } else if (n.type === "para") {
+        const sk = 9;
+        const x1 = n.x - n.w / 2;
+        const x2 = n.x + n.w / 2;
+        const y1 = n.y - n.h / 2;
+        const y2 = n.y + n.h / 2;
+        const pts = `${x1 + sk},${y1} ${x2 + sk},${y1} ${x2 - sk},${y2} ${x1 - sk},${y2}`;
+        el("polygon", { class: "fc-shape", points: pts }, g);
+      }
+
+      const lineHeight = 11.8;
+      const startY = n.y - ((n.lines.length - 1) * lineHeight) / 2 + 3.2;
+      n.lines.forEach((line, i) => {
+        const t = el("text", {
+          x: n.x,
+          y: startY + i * lineHeight,
+          "text-anchor": "middle"
+        }, g);
+        t.textContent = line;
+      });
+
+      g.addEventListener("click", () => {
+        if (onNodeClickCb) onNodeClickCb(n.step, n.id);
+      });
+    }
+  }
+
+  function update({ activeNodes = [], doneNodes = [], alarmNodes = {}, skippedNodes = [], activeEdges = [], doneEdges = [], alarmEdges = {} }) {
+    if (!currentSvg) return;
+
+    currentSvg.querySelectorAll(".fc-node").forEach((g) => {
+      const id = g.id.replace("fc-node-", "");
+      g.classList.remove("active", "done", "skipped", "alarm-red", "alarm-yellow", "alarm-cup", "alarm-off", "alarm-water", "heating");
+      if (alarmNodes[id]) {
+        g.classList.add(alarmNodes[id]);
+      } else if (activeNodes.includes(id)) {
+        g.classList.add("active");
+      } else if (skippedNodes.includes(id)) {
+        g.classList.add("skipped");
+      } else if (doneNodes.includes(id)) {
+        g.classList.add("done");
+      }
+    });
+
+    currentSvg.querySelectorAll(".fc-edge").forEach((p) => {
+      const id = p.id.replace("fc-edge-", "");
+      p.classList.remove("active", "done", "alarm-red", "alarm-yellow", "alarm-cup", "alarm-off", "alarm-water", "alarm-heating");
+      if (alarmEdges[id]) {
+        const tone = alarmEdges[id];
+        p.classList.add(`alarm-${tone}`);
+        p.setAttribute("marker-end", `url(#fcArrow-${tone})`);
+      } else if (activeEdges.includes(id)) {
+        p.classList.add("active");
+        p.setAttribute("marker-end", "url(#fcArrow-active)");
+      } else if (doneEdges.includes(id)) {
+        p.classList.add("done");
+        p.setAttribute("marker-end", "url(#fcArrow-done)");
+      } else {
+        p.setAttribute("marker-end", "url(#fcArrow-idle)");
+      }
+    });
+
+    const firstActiveId = activeNodes[0] || Object.keys(alarmNodes)[0];
+    if (firstActiveId && currentContainer) {
+      const target = currentSvg.querySelector(`#fc-node-${firstActiveId}`);
+      if (target) {
+        const cRect = currentContainer.getBoundingClientRect();
+        const tRect = target.getBoundingClientRect();
+        if (tRect.top < cRect.top + 28 || tRect.bottom > cRect.bottom - 28) {
+          target.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+    }
+  }
+
+  return { render, update };
+})();
+  </script>
+  <script>
+/* === app.js === */
+/* Coffee Machine Automatic Simulator — Boiler Water/Temp Sensor, Milk Skip-Sugar & 10-step FSM */
+(function () {
+  "use strict";
+
+  const CONSTANTS = {
+    WATER_MAX: 1000,
+    WATER_NEED: 120,
+    TEMP_MIN_COLD: 25,
+    TEMP_READY: 90,
+    TEMP_TARGET: 92,
+    HEAT_RATE_PER_SEC: 13.5, // ~4.4s from 32°C to 92°C at 1x speed
+    MILK_MAX: 500,
+    MILK_NEED: 60,
+    SUGAR_MAX: 200,
+    SUGAR_NEED_NORMAL: 25,
+    SUGAR_NEED_LESS: 10,
+    DUR_EXTRACT: 3.0,
+    DUR_MILK: 2.4,
+    DUR_SUGAR_NORMAL: 2.0,
+    DUR_SUGAR_LESS: 1.2,
+    DUR_MIX: 5.0,
+    DUR_POUR: 10.0
+  };
+
+  const ALGO_STEPS = [
+    {
+      num: 1,
+      title: "Bước 1: Bắt đầu & Khởi tạo",
+      desc: "Thiết lập mặc định: Nguồn OFF, chọn cà phê TẮT, mức đường BÌNH THƯỜNG."
+    },
+    {
+      num: 2,
+      title: "Bước 2: Kiểm tra nguồn, nước & nhiệt",
+      desc: "Nguồn OFF → báo \"Máy trạng thái OFF\" → Bước 10. Nguồn ON → kiểm tra đủ nước (≥ 120 ml) trước (ngắt nhiệt nếu cạn), sau đó đun sôi đến khi CB nhiệt ≥ 90°C."
+    },
+    {
+      num: 3,
+      title: "Bước 3: Đọc chế độ & độ ngọt",
+      desc: "Công tắc 3 trạng thái: TẮT thì quay lại chờ; CÀ PHÊ ĐEN hoặc CÀ PHÊ SỮA thì lưu chế độ cùng mức đường (mức đường chỉ dùng cho Cà phê đen)."
+    },
+    {
+      num: 4,
+      title: "Bước 4: Chiết xuất cà phê",
+      desc: "Bật bơm đẩy 120 ml nước nóng áp suất cao (≥ 90°C) ngấm qua hạt cà phê chảy vào hộp chứa, sau đó sang Bước 5."
+    },
+    {
+      num: 5,
+      title: "Bước 5: Kiểm tra & pha sữa",
+      desc: "Nếu chọn CÀ PHÊ SỮA: kiểm tra đủ sữa. Thiếu sữa → dừng máy, bật đèn ĐỎ, chờ bổ sung. Đủ → bơm 60 ml sữa vào hộp chứa và bỏ qua Bước 6."
+    },
+    {
+      num: 6,
+      title: "Bước 6: Kiểm tra & xả đường",
+      desc: "Chỉ áp dụng cho CÀ PHÊ ĐEN (cà phê sữa không cần thêm đường). Thiếu đường → dừng máy, bật đèn VÀNG, chờ bổ sung. Đủ → mở van xả đường."
+    },
+    {
+      num: 7,
+      title: "Bước 7: Khuấy trộn (t = 5s)",
+      desc: "Bật mô tơ khuấy hỗn hợp tại hộp chứa trong đúng t = 5s, sau đó tắt mô tơ và chuyển sang Bước 8."
+    },
+    {
+      num: 8,
+      title: "Bước 8: Kiểm tra ly",
+      desc: "Kiểm tra cảm biến phát hiện ly tại vị trí lấy cà phê. Nếu NO → hiển thị cảnh báo chưa có ly và lặp kiểm tra đến khi đặt ly."
+    },
+    {
+      num: 9,
+      title: "Bước 9: Xả thành phẩm (t = 10s)",
+      desc: "Mở van xả hỗn hợp đã khuấy từ hộp chứa ra ly trong đúng t = 10s, sau đó đóng van xả và chuyển sang Bước 10."
+    },
+    {
+      num: 10,
+      title: "Bước 10: Kết thúc (STOP)",
+      desc: "Hoàn tất một chu trình hoạt động của máy pha cà phê."
+    }
+  ];
+
+  const state = {
+    power: false,
+    coffeeMode: "off", // 'off' | 'black' | 'milk'
+    sugarLevel: "normal", // 'normal' | 'less'
+    waterMl: 600,
+    waterTemp: 32,
+    heatingOn: false,
+    milkMl: 250,
+    sugarG: 120,
+    cupPresent: true,
+    speed: 1,
+    strictEarlyCup: false,
+
+    phase: "IDLE", // IDLE | OFF_STOP | ALARM_WATER | HEATING_WAIT | WAIT_MODE | EARLY_CUP_WAIT | EXTRACTING | PUMP_MILK | ALARM_MILK | DISPENSE_SUGAR | ALARM_SUGAR | MIXING | ALARM_CUP | POURING | DONE
+    runId: 0,
+    savedMode: null,
+    savedSugar: null,
+    lockedParams: false,
+
+    pumpWaterOn: false,
+    pumpMilkOn: false,
+    valveSugarOn: false,
+    mixerOn: false,
+    valveOutOn: false,
+    lampRedOn: false,
+    lampYellowOn: false,
+
+    mixFill: 0,
+    mixColor: "#33190d",
+    cupFill: 0,
+    cupColor: "#33190d",
+    cupServedFull: false,
+
+    mixerRemain: CONSTANTS.DUR_MIX,
+    mixerProgress: 0,
+    outletRemain: CONSTANTS.DUR_POUR,
+    outletProgress: 0,
+
+    doneNodes: new Set(),
+    doneEdges: new Set(),
+    skippedNodes: new Set(),
+    activeNodes: [],
+    activeEdges: [],
+    alarmNodes: {},
+    alarmEdges: {},
+    stepStates: {},
+
+    stats: { total: 0, black: 0, milk: 0, alarms: 0 },
+    logs: []
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    statusPill: $("globalStatusPill"),
+    statusText: $("globalStatusText"),
+    banner: $("operatorBanner"),
+    bannerBadge: $("bannerBadge"),
+    bannerText: $("bannerText"),
+    bannerActions: $("bannerActions"),
+    powerBtn: $("powerSwitchBtn"),
+    powerLabel: $("powerSwitchLabel"),
+    modeBox: $("modeControlBox"),
+    sugarBox: $("sugarControlBox"),
+    sugarModeHint: $("sugarModeHint"),
+    startBtn: $("startBtn"),
+    startBtnLabel: $("startBtnLabel"),
+    nextCupBtn: $("nextCupBtn"),
+    resetBtn: $("resetBtn"),
+    waterRange: $("waterRange"),
+    waterValText: $("waterValText"),
+    waterTempNote: $("waterTempNote"),
+    refillWaterBtn: $("refillWaterBtn"),
+    milkRange: $("milkRange"),
+    milkValText: $("milkValText"),
+    sugarRange: $("sugarRange"),
+    sugarValText: $("sugarValText"),
+    sugarNeedNote: $("sugarNeedNote"),
+    refillMilkBtn: $("refillMilkBtn"),
+    refillSugarBtn: $("refillSugarBtn"),
+    toggleCupBtn: $("toggleCupBtn"),
+    cupMiniState: $("cupMiniState"),
+    cupZone: $("cupZone"),
+    strictCheck: $("strictFlowchartCheck"),
+    fcContainer: $("flowchartContainer"),
+    algoList: $("algoList"),
+    ioTable: $("ioTable"),
+    logList: $("logList"),
+    logCount: $("logCount"),
+    soundBtn: $("soundToggleBtn"),
+    soundOn: $("soundIconOn"),
+    soundOff: $("soundIconOff"),
+    specModal: $("specModal"),
+    toast: $("toast")
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2800);
+  }
+
+  function formatTime() {
+    return new Date().toTimeString().slice(0, 8);
+  }
+
+  function addLog(msg, level = "info") {
+    state.logs.unshift({ time: formatTime(), msg, level });
+    if (state.logs.length > 90) state.logs.pop();
+    renderLogs();
+  }
+
+  function sugarRequired(level) {
+    return level === "less" ? CONSTANTS.SUGAR_NEED_LESS : CONSTANTS.SUGAR_NEED_NORMAL;
+  }
+
+  function lerpColor(hexA, hexB, t) {
+    const a = parseInt(hexA.slice(1), 16);
+    const b = parseInt(hexB.slice(1), 16);
+    const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+    const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+    const rr = Math.round(ar + (br - ar) * t);
+    const rg = Math.round(ag + (bg - ag) * t);
+    const rb = Math.round(ab + (bb - ab) * t);
+    return `#${((1 << 24) + (rr << 16) + (rg << 8) + rb).toString(16).slice(1)}`;
+  }
+
+  function clearActuators() {
+    state.pumpWaterOn = false;
+    state.pumpMilkOn = false;
+    state.valveSugarOn = false;
+    state.mixerOn = false;
+    state.valveOutOn = false;
+    window.CoffeeAudio.stopMotor();
+  }
+
+  function clearTrace() {
+    state.doneNodes.clear();
+    state.doneEdges.clear();
+    state.skippedNodes.clear();
+    state.activeNodes = [];
+    state.activeEdges = [];
+    state.alarmNodes = {};
+    state.alarmEdges = {};
+    state.stepStates = {};
+  }
+
+  function runTimed(runId, baseDurationSec, onProgress) {
+    return new Promise((resolve) => {
+      let elapsed = 0;
+      let last = null;
+      function frame(now) {
+        if (state.runId !== runId) {
+          resolve(false);
+          return;
+        }
+        if (last === null) last = now;
+        const dt = Math.max(0, Math.min((now - last) / 1000, 0.1));
+        last = now;
+        elapsed += dt * state.speed;
+        const p = Math.max(0, Math.min(elapsed / baseDurationSec, 1));
+        onProgress(p, Math.max(baseDurationSec - elapsed, 0));
+        if (p >= 1) resolve(true);
+        else requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function waitPause(runId, sec) {
+    return runTimed(runId, sec, () => {});
+  }
+
+  // Waiters
+  let waterResolver = null;
+  let tempResolver = null;
+  let modeResolver = null;
+  let milkResolver = null;
+  let sugarResolver = null;
+  let cupResolver = null;
+
+  function cancelWaiters() {
+    if (waterResolver) { waterResolver(false); waterResolver = null; }
+    if (tempResolver) { tempResolver(false); tempResolver = null; }
+    if (modeResolver) { modeResolver(false); modeResolver = null; }
+    if (milkResolver) { milkResolver(false); milkResolver = null; }
+    if (sugarResolver) { sugarResolver(false); sugarResolver = null; }
+    if (cupResolver) { cupResolver(false); cupResolver = null; }
+  }
+
+  // Continuous realistic boiler heater background loop
+  let heaterLast = null;
+  let lastLoggedReady = false;
+  let lastUiHeatSync = 0;
+
+  function tickHeater(now) {
+    if (heaterLast === null) heaterLast = now;
+    const dt = Math.max(0, Math.min((now - heaterLast) / 1000, 0.1));
+    heaterLast = now;
+
+    const waterOk = state.waterMl >= CONSTANTS.WATER_NEED;
+    const shouldHeat = state.power && waterOk && state.waterTemp < CONSTANTS.TEMP_TARGET;
+
+    if (shouldHeat) {
+      state.heatingOn = true;
+      const prevTemp = state.waterTemp;
+      state.waterTemp = Math.min(
+        CONSTANTS.TEMP_TARGET,
+        state.waterTemp + CONSTANTS.HEAT_RATE_PER_SEC * dt * state.speed
+      );
+
+      if (prevTemp < CONSTANTS.TEMP_READY && state.waterTemp >= CONSTANTS.TEMP_READY) {
+        lastLoggedReady = true;
+        addLog(`Cảm biến nhiệt độ: Nước đã đạt ${Math.round(state.waterTemp)}°C (≥ 90°C) — Đủ nhiệt để pha!`, "ok");
+        if (tempResolver) {
+          const r = tempResolver;
+          tempResolver = null;
+          r(true);
+        }
+        if (state.phase === "IDLE" || state.phase === "DONE" || state.phase === "OFF_STOP") {
+          setStatus("idle", `Nguồn ON • Đủ nước & nhiệt (${Math.round(state.waterTemp)}°C)`);
+          renderBanner(
+            "done",
+            "ĐỦ NHIỆT",
+            `Bình nước nóng đã sôi đạt <strong>${Math.round(state.waterTemp)}°C</strong> (đủ &ge; 90°C). Chọn chế độ cà phê rồi nhấn <strong>START</strong> để pha!`
+          );
+          showToast(`Nước đã đủ nhiệt (${Math.round(state.waterTemp)}°C)!`);
+        }
+        renderAll();
+      } else if (now - lastUiHeatSync > 120) {
+        lastUiHeatSync = now;
+        if (state.phase === "HEATING_WAIT") {
+          setStatus("heating", `Bước 2 • Đang đun sôi (${Math.round(state.waterTemp)}°C / 90°C)`);
+          renderBanner(
+            "heating",
+            "ĐANG ĐUN SÔI",
+            `Cảm biến nhiệt độ: <strong>${Math.round(state.waterTemp)}°C</strong> &lt; 90°C (chưa đủ nhiệt). Đang bật thanh nhiệt đun sôi nước nóng, vui lòng chờ...`
+          );
+        } else if (state.phase === "IDLE" && state.power) {
+          setStatus("heating", `Đang đun sôi nước (${Math.round(state.waterTemp)}°C / 90°C)`);
+          renderBanner(
+            "heating",
+            "ĐANG ĐUN SÔI",
+            `Kiểm tra khi bật nguồn: Đủ nước (<strong>${Math.round(state.waterMl)} ml</strong>), nhưng nhiệt độ hiện <strong>${Math.round(state.waterTemp)}°C</strong> (&lt; 90°C). Máy đang tự đun sôi...`
+          );
+        }
+        renderMachineSvg();
+        renderAlarmRail();
+        renderControls();
+        renderIOTable();
+      }
+    } else {
+      const wasHeating = state.heatingOn;
+      state.heatingOn = false;
+      if (state.waterTemp < CONSTANTS.TEMP_READY) lastLoggedReady = false;
+      if (wasHeating) {
+        renderMachineSvg();
+        renderAlarmRail();
+        renderIOTable();
+      }
+    }
+
+    requestAnimationFrame(tickHeater);
+  }
+
+  // ================= UI RENDERING =================
+  function renderAlarmRail() {
+    const waterOk = state.waterMl >= CONSTANTS.WATER_NEED;
+    const tempReady = state.waterTemp >= CONSTANTS.TEMP_READY;
+    const milkOk = state.milkMl >= CONSTANTS.MILK_NEED;
+    const activeMode = state.lockedParams && state.savedMode ? state.savedMode : state.coffeeMode;
+    const isMilkMode = activeMode === "milk";
+    const reqSugar = sugarRequired(state.lockedParams && state.savedSugar ? state.savedSugar : state.sugarLevel);
+    const sugarOk = state.sugarG >= reqSugar;
+
+    const cWater = $("chipWater");
+    cWater.dataset.state = !waterOk ? "water-low" : "ok";
+    $("chipWaterText").textContent = !waterOk ? `Hết (${Math.round(state.waterMl)} ml)` : `${Math.round(state.waterMl)} ml`;
+
+    const cTemp = $("chipTemp");
+    if (!waterOk) {
+      cTemp.dataset.state = "skip";
+      $("chipTempText").textContent = "Ngắt nhiệt";
+    } else if (state.heatingOn && !tempReady) {
+      cTemp.dataset.state = "heating";
+      $("chipTempText").textContent = `Đang đun ${Math.round(state.waterTemp)}°C`;
+    } else if (!tempReady) {
+      cTemp.dataset.state = "warn";
+      $("chipTempText").textContent = `${Math.round(state.waterTemp)}°C (Chưa đủ)`;
+    } else {
+      cTemp.dataset.state = "ok";
+      $("chipTempText").textContent = `${Math.round(state.waterTemp)}°C (Đủ)`;
+    }
+
+    const cMilk = $("chipMilk");
+    cMilk.dataset.state = state.lampRedOn || !milkOk ? "red" : "ok";
+    $("chipMilkText").textContent = state.lampRedOn ? "HẾT SỮA!" : milkOk ? `Đủ (${Math.round(state.milkMl)} ml)` : `Thấp (${Math.round(state.milkMl)} ml)`;
+
+    const cSugar = $("chipSugar");
+    if (isMilkMode) {
+      cSugar.dataset.state = "skip";
+      $("chipSugarText").textContent = "Không cần (Sữa)";
+    } else {
+      cSugar.dataset.state = state.lampYellowOn || !sugarOk ? "yellow" : "ok";
+      $("chipSugarText").textContent = state.lampYellowOn ? "HẾT ĐƯỜNG!" : sugarOk ? `Đủ (${Math.round(state.sugarG)} g)` : `Thấp (${Math.round(state.sugarG)} g)`;
+    }
+
+    const cCup = $("chipCup");
+    cCup.dataset.state = state.cupPresent ? "ok" : "cup";
+    $("chipCupText").textContent = state.cupPresent ? "Đã có ly" : "CHƯA CÓ LY!";
+  }
+
+  function renderAlgoList() {
+    el.algoList.innerHTML = ALGO_STEPS.map((s) => {
+      const st = state.stepStates[s.num] || "";
+      let badge = `B${s.num}`;
+      if (st === "done") badge = "XONG";
+      else if (st === "skipped") badge = "BỎ QUA";
+      else if (st === "active") badge = "ĐANG CHẠY";
+      else if (st === "alarm-water") badge = "HẾT NƯỚC";
+      else if (st === "heating") badge = "ĐANG ĐUN";
+      else if (st === "alarm-red") badge = "ĐÈN ĐỎ";
+      else if (st === "alarm-yellow") badge = "ĐÈN VÀNG";
+      else if (st === "alarm-cup") badge = "CHỜ LY";
+      else if (st === "alarm-off") badge = "OFF";
+      return `
+        <li class="algo-step ${st === "skipped" ? "" : st}" data-step="${s.num}">
+          <div class="algo-step-head">
+            <span class="algo-step-title">${s.title}</span>
+            <span class="algo-badge">${badge}</span>
+          </div>
+          <p>${s.desc}</p>
+        </li>`;
+    }).join("");
+  }
+
+  function renderIOTable() {
+    const modeLabel = state.coffeeMode === "black" ? "CÀ PHÊ ĐEN" : state.coffeeMode === "milk" ? "CÀ PHÊ SỮA" : "TẮT";
+    const activeMode = state.lockedParams && state.savedMode ? state.savedMode : state.coffeeMode;
+    const isMilkMode = activeMode === "milk";
+    const sugarLabel = isMilkMode ? "KHÔNG DÙNG ĐƯỜNG" : state.sugarLevel === "less" ? "ÍT NGỌT" : "BÌNH THƯỜNG";
+    const reqSugar = sugarRequired(state.savedSugar || state.sugarLevel);
+    const waterOk = state.waterMl >= CONSTANTS.WATER_NEED;
+    const tempReady = state.waterTemp >= CONSTANTS.TEMP_READY;
+    const milkOk = state.milkMl >= CONSTANTS.MILK_NEED;
+    const sugarOk = state.sugarG >= reqSugar;
+
+    const rows = [
+      { name: "Công tắc nguồn", tag: "DI_PWR (Mặc định: OFF)", val: state.power ? "ON" : "OFF", cls: state.power ? "on" : "" },
+      { name: "Cảm biến mực nước nóng", tag: `DI_LVL_WTR (${Math.round(state.waterMl)}/1000 ml)`, val: waterOk ? "ĐỦ NƯỚC" : "HẾT NƯỚC", cls: waterOk ? "on" : "run" },
+      { name: "Cảm biến nhiệt độ nước", tag: `AI_TEMP_WTR (Ngưỡng ≥ 90°C)`, val: !waterOk ? "NGẮT NHIỆT" : state.heatingOn && !tempReady ? `ĐUN ${Math.round(state.waterTemp)}°C` : tempReady ? `ĐỦ (${Math.round(state.waterTemp)}°C)` : `NGUỘI ${Math.round(state.waterTemp)}°C`, cls: !waterOk ? "" : tempReady ? "on" : "amber" },
+      { name: "Công tắc chọn cà phê (3TT)", tag: "DI_MODE (Mặc định: TẮT)", val: modeLabel, cls: state.coffeeMode === "off" ? "" : "amber" },
+      { name: "Công tắc mức đường (2TT)", tag: "DI_SUGAR (Chỉ Cà phê đen)", val: sugarLabel, cls: isMilkMode ? "" : "amber" },
+      { name: "Bơm nước nóng áp suất cao", tag: "DO_PUMP_WTR (120 ml/ly)", val: state.pumpWaterOn ? "ĐANG BƠM" : "DỪNG", cls: state.pumpWaterOn ? "run" : "" },
+      { name: "Bơm đẩy sữa", tag: "DO_PUMP_MLK (60 ml/ly)", val: state.pumpMilkOn ? "ĐANG BƠM" : "DỪNG", cls: state.pumpMilkOn ? "run" : "" },
+      { name: "Cảm biến mức sữa / Đèn đỏ", tag: `DI_LVL_MLK (${Math.round(state.milkMl)}/500 ml)`, val: state.lampRedOn ? "ĐÈN ĐỎ SÁNG" : milkOk ? "ĐỦ SỮA" : "MỨC THẤP", cls: state.lampRedOn || !milkOk ? "red" : "on" },
+      { name: "Van xả đường / Đèn vàng", tag: isMilkMode ? "DO_VLV_SGR (Bỏ qua - Có sữa)" : `DI_LVL_SGR (${Math.round(state.sugarG)} g / cần ${reqSugar} g)`, val: isMilkMode ? "BỎ QUA" : state.valveSugarOn ? "MỞ VAN" : state.lampYellowOn ? "ĐÈN VÀNG SÁNG" : sugarOk ? "ĐỦ ĐƯỜNG" : "MỨC THẤP", cls: isMilkMode ? "" : state.valveSugarOn ? "run" : state.lampYellowOn || !sugarOk ? "yellow" : "on" },
+      { name: "Mô tơ khuấy hộp chứa", tag: "DO_MIXER (t = 5.0s)", val: state.mixerOn ? `CHẠY ${state.mixerRemain.toFixed(1)}s` : "DỪNG", cls: state.mixerOn ? "run" : "" },
+      { name: "Cảm biến phát hiện ly", tag: "DI_CUP (Quang học IR)", val: state.cupPresent ? "CÓ LY" : "CHƯA CÓ LY", cls: state.cupPresent ? "on" : "red" },
+      { name: "Van xả hỗn hợp ra ly", tag: "DO_VLV_OUT (t = 10.0s)", val: state.valveOutOn ? `MỞ ${state.outletRemain.toFixed(1)}s` : "ĐÓNG", cls: state.valveOutOn ? "run" : "" }
+    ];
+
+    el.ioTable.innerHTML = rows.map((r) => `
+      <div class="io-row">
+        <div class="io-meta">
+          <strong>${r.name}</strong>
+          <code>${r.tag}</code>
+        </div>
+        <span class="io-state ${r.cls}">${r.val}</span>
+      </div>`).join("");
+  }
+
+  function renderLogs() {
+    el.logCount.textContent = String(state.logs.length);
+    $("statTotal").textContent = String(state.stats.total);
+    $("statBlack").textContent = String(state.stats.black);
+    $("statMilk").textContent = String(state.stats.milk);
+    $("statAlarms").textContent = String(state.stats.alarms);
+
+    if (state.logs.length === 0) {
+      el.logList.innerHTML = `<div class="log-item info">Chưa có sự kiện. Hãy bật nguồn <strong>ON</strong> để kiểm tra nước nóng và bắt đầu mô phỏng.</div>`;
+      return;
+    }
+    el.logList.innerHTML = state.logs.map((l) => `
+      <div class="log-item ${l.level}">
+        <span class="log-time">[${l.time}]</span>${l.msg}
+      </div>`).join("");
+  }
+
+  function renderBanner(tone, badge, html, buttons = []) {
+    el.banner.dataset.tone = tone;
+    el.bannerBadge.textContent = badge;
+    el.bannerText.innerHTML = html;
+    el.bannerActions.innerHTML = "";
+    for (const b of buttons) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `banner-action-btn ${b.cls || ""}`;
+      btn.textContent = b.label;
+      btn.addEventListener("click", b.onClick);
+      el.bannerActions.appendChild(btn);
+    }
+  }
+
+  function renderMachineSvg() {
+    const waterOk = state.waterMl >= CONSTANTS.WATER_NEED;
+    const tempReady = state.waterTemp >= CONSTANTS.TEMP_READY;
+
+    // Bezel lamps
+    $("lampPower").classList.toggle("on", state.power);
+    $("lampWater").classList.toggle("low", !waterOk);
+    $("lampWater").classList.toggle("ok", state.power && waterOk);
+    $("lampTemp").classList.toggle("cold", state.power && waterOk && !tempReady);
+    $("lampTemp").classList.toggle("ok", state.power && waterOk && tempReady);
+    $("lampRed").classList.toggle("on", state.lampRedOn);
+    $("lampYellow").classList.toggle("on", state.lampYellowOn);
+    $("lampCup").classList.toggle("on", !state.cupPresent);
+
+    // Water boiler fill (inner rect y: 88..194, height 106)
+    const waterH = Math.max(0, Math.min(1, state.waterMl / CONSTANTS.WATER_MAX)) * 106;
+    const waterY = 194 - waterH;
+    $("waterFill").setAttribute("y", waterY);
+    $("waterFill").setAttribute("height", waterH);
+    $("waterSurface").setAttribute("y1", waterY);
+    $("waterSurface").setAttribute("y2", waterY);
+    $("waterLevelLabel").textContent = `${Math.round(state.waterMl)}/1000ml`;
+
+    $("waterSensorTag").setAttribute("fill", waterOk ? "#f0fdf4" : "#e0f2fe");
+    $("waterSensorTag").setAttribute("stroke", waterOk ? "#86efac" : "#0284c7");
+    $("waterSensorText").setAttribute("fill", waterOk ? "#15803d" : "#075985");
+
+    const tInt = Math.round(state.waterTemp);
+    $("heatingCoil").classList.toggle("heating", state.heatingOn);
+    $("waterBubbles").setAttribute("opacity", state.heatingOn && state.waterMl >= CONSTANTS.WATER_NEED ? "1" : "0");
+
+    if (!waterOk) {
+      $("waterTempLabel").textContent = "HẾT NƯỚC!";
+      $("waterTempLabel").setAttribute("fill", "#0369a1");
+      $("tempSensorTag").setAttribute("fill", "#f1f5f9");
+      $("tempSensorTag").setAttribute("stroke", "#94a3b8");
+      $("tempSensorText").setAttribute("fill", "#475569");
+    } else if (state.heatingOn && !tempReady) {
+      $("waterTempLabel").textContent = `${tInt}°C • Đang đun`;
+      $("waterTempLabel").setAttribute("fill", "#ea580c");
+      $("tempSensorTag").setAttribute("fill", "#ffedd5");
+      $("tempSensorTag").setAttribute("stroke", "#f97316");
+      $("tempSensorText").setAttribute("fill", "#9a3412");
+    } else if (tempReady) {
+      $("waterTempLabel").textContent = `${tInt}°C • Đủ nhiệt`;
+      $("waterTempLabel").setAttribute("fill", "#15803d");
+      $("tempSensorTag").setAttribute("fill", "#f0fdf4");
+      $("tempSensorTag").setAttribute("stroke", "#86efac");
+      $("tempSensorText").setAttribute("fill", "#15803d");
+    } else {
+      $("waterTempLabel").textContent = `${tInt}°C • Nguội`;
+      $("waterTempLabel").setAttribute("fill", "#c2410c");
+      $("tempSensorTag").setAttribute("fill", "#fff7ed");
+      $("tempSensorTag").setAttribute("stroke", "#fdba74");
+      $("tempSensorText").setAttribute("fill", "#c2410c");
+    }
+
+    // Milk tank fill
+    const milkH = Math.max(0, Math.min(1, state.milkMl / CONSTANTS.MILK_MAX)) * 106;
+    const milkY = 194 - milkH;
+    $("milkFill").setAttribute("y", milkY);
+    $("milkFill").setAttribute("height", milkH);
+    $("milkSurface").setAttribute("y1", milkY);
+    $("milkSurface").setAttribute("y2", milkY);
+    $("milkLabel").textContent = `${Math.round(state.milkMl)}/500ml`;
+
+    const milkLow = state.milkMl < CONSTANTS.MILK_NEED;
+    $("milkSensorTag").setAttribute("fill", milkLow ? "#fee2e2" : "#f0fdf4");
+    $("milkSensorTag").setAttribute("stroke", milkLow ? "#ef4444" : "#86efac");
+    $("milkSensorText").setAttribute("fill", milkLow ? "#b91c1c" : "#15803d");
+
+    // Sugar hopper fill
+    const sugarH = Math.max(0, Math.min(1, state.sugarG / CONSTANTS.SUGAR_MAX)) * 106;
+    const sugarY = 194 - sugarH;
+    $("sugarFill").setAttribute("y", sugarY);
+    $("sugarFill").setAttribute("height", sugarH);
+    $("sugarCrystals").setAttribute("opacity", sugarH > 12 ? "0.78" : "0.1");
+    $("sugarLabel").textContent = `${Math.round(state.sugarG)}/200g`;
+
+    const reqS = sugarRequired(state.lockedParams && state.savedSugar ? state.savedSugar : state.sugarLevel);
+    const minLineY = 194 - (reqS / CONSTANTS.SUGAR_MAX) * 106;
+    $("sugarMinLine").setAttribute("y1", minLineY);
+    $("sugarMinLine").setAttribute("y2", minLineY);
+    $("sugarSensorText").textContent = `MIN ${reqS}g`;
+    const sugarLow = state.sugarG < reqS;
+    const isMilkMode = (state.lockedParams && state.savedMode ? state.savedMode : state.coffeeMode) === "milk";
+    $("sugarSensorTag").setAttribute("fill", isMilkMode ? "#f5f5f4" : sugarLow ? "#fef9c3" : "#f0fdf4");
+    $("sugarSensorTag").setAttribute("stroke", isMilkMode ? "#a8a29e" : sugarLow ? "#eab308" : "#86efac");
+    $("sugarSensorText").setAttribute("fill", isMilkMode ? "#78716c" : sugarLow ? "#854d0e" : "#15803d");
+
+    // Pipes & Pumps animations
+    $("flowWater").classList.toggle("active", state.pumpWaterOn);
+    $("flowCoffee").classList.toggle("active", state.pumpWaterOn);
+    $("pumpWaterRotor").classList.toggle("rotor-spin", state.pumpWaterOn);
+    $("brewDrips").setAttribute("opacity", state.pumpWaterOn ? "1" : "0");
+    $("brewDrips").classList.toggle("drip-anim", state.pumpWaterOn);
+    $("brewGlowRect").setAttribute("fill", state.pumpWaterOn ? "#7c2d12" : "#3e2416");
+
+    $("flowMilk").classList.toggle("active", state.pumpMilkOn);
+    $("pumpMilkRotor").classList.toggle("rotor-spin", state.pumpMilkOn);
+    $("mixMilkSwirl").setAttribute("opacity", state.pumpMilkOn ? "0.72" : "0");
+
+    $("flowSugar").classList.toggle("active", state.valveSugarOn);
+    $("valveSugarL").setAttribute("fill", state.valveSugarOn ? "#16a34a" : "#a16207");
+    $("valveSugarR").setAttribute("fill", state.valveSugarOn ? "#16a34a" : "#a16207");
+    $("valveSugarCoil").setAttribute("fill", state.valveSugarOn ? "#15803d" : "#78350f");
+    $("sugarParticles").setAttribute("opacity", state.valveSugarOn ? "1" : "0");
+    $("sugarParticles").classList.toggle("sugar-fall", state.valveSugarOn);
+
+    // Mixing chamber liquid
+    const mixH = Math.max(0, Math.min(1, state.mixFill)) * 78;
+    const mixY = 382 - mixH;
+    $("mixLiquid").setAttribute("y", mixY);
+    $("mixLiquid").setAttribute("height", mixH);
+    $("mixLiquid").setAttribute("fill", state.mixColor);
+    $("mixWave").setAttribute("cy", mixY);
+    $("mixWave").setAttribute("fill", lerpColor(state.mixColor, "#ffffff", 0.16));
+    $("mixWave").setAttribute("opacity", mixH > 3 ? "0.85" : "0");
+    $("mixVortex").setAttribute("opacity", state.mixerOn ? "1" : "0");
+    $("mixerBlades").classList.toggle("blades-spin", state.mixerOn);
+
+    $("mixerLed").setAttribute("fill", state.mixerOn ? "#0ea5e9" : "#cbd5e1");
+    $("mixerTimerText").textContent = state.mixerOn
+      ? `CHẠY (${state.mixerRemain.toFixed(1)}s)`
+      : state.mixerProgress >= 1 ? "XONG (0.0s)" : "DỪNG (5.0s)";
+    $("mixerProgressBar").setAttribute("width", Math.max(0, Math.min(1, state.mixerProgress)) * 118);
+
+    // Saved recipe display
+    if (state.savedMode) {
+      if (state.savedMode === "milk") {
+        $("savedRecipeText").textContent = "Cà phê sữa • Không đường";
+      } else {
+        const sTxt = state.savedSugar === "less" ? "Ít ngọt" : "Bình thường";
+        $("savedRecipeText").textContent = `Cà phê đen • ${sTxt}`;
+      }
+    } else {
+      $("savedRecipeText").textContent = "Chưa lưu";
+    }
+
+    // Outlet valve & pour stream
+    $("valveOutL").setAttribute("fill", state.valveOutOn ? "#16a34a" : "#64748b");
+    $("valveOutR").setAttribute("fill", state.valveOutOn ? "#16a34a" : "#64748b");
+    $("outletLed").setAttribute("fill", state.valveOutOn ? "#f59e0b" : "#cbd5e1");
+    $("outletTimerText").textContent = state.valveOutOn
+      ? `MỞ (${state.outletRemain.toFixed(1)}s)`
+      : state.outletProgress >= 1 ? "ĐÓNG (0.0s)" : "ĐÓNG (10.0s)";
+    $("outletProgressBar").setAttribute("width", Math.max(0, Math.min(1, state.outletProgress)) * 118);
+
+    if (state.valveOutOn) {
+      const cupSurfaceY = 526 - state.cupFill * 62;
+      $("pourStream").setAttribute("fill", state.mixColor);
+      $("pourStream").setAttribute("height", Math.max(18, cupSurfaceY - 441));
+    } else {
+      $("pourStream").setAttribute("height", 0);
+    }
+
+    // Cup & Optical Sensor
+    $("cupGraphic").setAttribute("opacity", state.cupPresent ? "1" : "0");
+    $("cupPlaceholder").setAttribute("opacity", state.cupPresent ? "0" : "1");
+    el.cupZone.classList.toggle("prompt-cup", state.phase === "ALARM_CUP" || state.phase === "EARLY_CUP_WAIT" || !state.cupPresent);
+
+    if (state.cupPresent) {
+      $("cupSensorEye").setAttribute("fill", "#22c55e");
+      $("cupLaser").setAttribute("stroke", "#22c55e");
+      $("cupLaser").setAttribute("x2", "90");
+      $("cupLaser").setAttribute("stroke-dasharray", "0");
+      $("cupSensorBadge").textContent = "CÓ LY (OK)";
+      $("cupSensorBadge").setAttribute("fill", "#15803d");
+    } else {
+      $("cupSensorEye").setAttribute("fill", "#ef4444");
+      $("cupLaser").setAttribute("stroke", "#ef4444");
+      $("cupLaser").setAttribute("x2", "256");
+      $("cupLaser").setAttribute("stroke-dasharray", "6 4");
+      $("cupSensorBadge").textContent = "CHƯA CÓ LY!";
+      $("cupSensorBadge").setAttribute("fill", "#b91c1c");
+    }
+
+    const cupLiquidH = Math.max(0, Math.min(1, state.cupFill)) * 62;
+    const cupLiquidY = 526 - cupLiquidH;
+    $("cupLiquid").setAttribute("y", cupLiquidY);
+    $("cupLiquid").setAttribute("height", cupLiquidH);
+    $("cupLiquid").setAttribute("fill", state.cupColor);
+    $("cupCrema").setAttribute("y", cupLiquidY);
+    $("cupCrema").setAttribute("height", cupLiquidH > 6 ? 5 : 0);
+    $("cupSteam").setAttribute("opacity", state.cupFill > 0.2 ? "1" : "0");
+    const cupPct = Math.round(state.cupFill * 100);
+    $("cupFillLabel").textContent = `${cupPct}%`;
+    $("cupFillLabel").setAttribute("fill", cupPct > 28 ? "#fffdf9" : "#6b5c4d");
+
+    $("cycleCountText").textContent = `Đã pha: ${state.stats.total} ly`;
+  }
+
+  function renderControls() {
+    el.powerBtn.setAttribute("aria-checked", String(state.power));
+    el.powerLabel.textContent = state.power ? "ON" : "OFF";
+
+    const isMilkMode = (state.lockedParams && state.savedMode ? state.savedMode : state.coffeeMode) === "milk";
+
+    document.querySelectorAll(".tri-btn").forEach((btn) => {
+      const active = btn.dataset.mode === state.coffeeMode;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-checked", String(active));
+      btn.disabled = state.lockedParams;
+    });
+    document.querySelectorAll(".bi-btn").forEach((btn) => {
+      const active = btn.dataset.sugar === state.sugarLevel;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-checked", String(active));
+      btn.disabled = state.lockedParams || isMilkMode;
+    });
+
+    el.modeBox.classList.toggle("attention", state.phase === "WAIT_MODE");
+    el.modeBox.classList.toggle("locked", state.lockedParams);
+    el.sugarBox.classList.toggle("not-used", isMilkMode);
+    el.sugarModeHint.textContent = isMilkMode
+      ? "Cà phê sữa có sữa rồi → Không dùng đường"
+      : "Mặc định: BÌNH THƯỜNG (chỉ Cà phê đen)";
+
+    el.waterRange.value = String(Math.round(state.waterMl));
+    el.waterValText.textContent = `${Math.round(state.waterMl)} ml`;
+    const tInt = Math.round(state.waterTemp);
+    el.waterTempNote.textContent = state.waterMl < CONSTANTS.WATER_NEED
+      ? "Hết nước • Ngắt thanh nhiệt"
+      : state.heatingOn && state.waterTemp < CONSTANTS.TEMP_READY
+        ? `Đang đun: ${tInt}°C / 90°C`
+        : state.waterTemp >= CONSTANTS.TEMP_READY
+          ? `Nhiệt: ${tInt}°C (Đủ nhiệt)`
+          : `Nhiệt: ${tInt}°C (Cần ≥ 90°C)`;
+
+    el.milkRange.value = String(Math.round(state.milkMl));
+    el.milkValText.textContent = `${Math.round(state.milkMl)} ml`;
+    el.sugarRange.value = String(Math.round(state.sugarG));
+    el.sugarValText.textContent = `${Math.round(state.sugarG)} g`;
+    const activeSugarMode = state.lockedParams && state.savedSugar ? state.savedSugar : state.sugarLevel;
+    el.sugarNeedNote.textContent = isMilkMode
+      ? "Cà phê sữa: Không thêm đường"
+      : `Cần: ${sugarRequired(activeSugarMode)} g (Cà phê đen)`;
+
+    el.cupMiniState.textContent = state.cupPresent
+      ? state.cupServedFull ? "Có ly đầy (nhấn để lấy)" : "Có ly trống"
+      : "Cảnh báo: Chưa có ly!";
+    el.toggleCupBtn.textContent = state.cupPresent
+      ? state.cupServedFull ? "Lấy ly cà phê ra" : "Nhấc ly khỏi khay"
+      : "Đặt ly vào khay";
+    el.toggleCupBtn.classList.toggle("has-cup", state.cupPresent);
+
+    const runningPhases = ["ALARM_WATER", "HEATING_WAIT", "EARLY_CUP_WAIT", "EXTRACTING", "PUMP_MILK", "ALARM_MILK", "DISPENSE_SUGAR", "ALARM_SUGAR", "MIXING", "ALARM_CUP", "POURING", "WAIT_MODE"];
+    const isBusy = runningPhases.includes(state.phase);
+    el.startBtn.disabled = isBusy;
+    if (state.phase === "ALARM_WATER") el.startBtnLabel.textContent = "Đang chờ châm nước nóng...";
+    else if (state.phase === "HEATING_WAIT") el.startBtnLabel.textContent = "Đang đun sôi nước nóng...";
+    else if (state.phase === "WAIT_MODE") el.startBtnLabel.textContent = "Đang chờ chọn cà phê (B3)...";
+    else if (isBusy) el.startBtnLabel.textContent = "Chu trình đang chạy...";
+    else el.startBtnLabel.textContent = "Bắt đầu chu trình (START)";
+
+    el.nextCupBtn.hidden = !(state.phase === "DONE" || state.phase === "OFF_STOP");
+    el.nextCupBtn.textContent = state.phase === "OFF_STOP" ? "Bật nguồn & Pha mới" : "Pha ly tiếp (Giữ nguồn ON)";
+  }
+
+  function renderAll() {
+    renderAlarmRail();
+    renderMachineSvg();
+    renderControls();
+    renderAlgoList();
+    renderIOTable();
+    window.CoffeeFlowchart.update({
+      activeNodes: state.activeNodes,
+      doneNodes: Array.from(state.doneNodes),
+      skippedNodes: Array.from(state.skippedNodes),
+      alarmNodes: state.alarmNodes,
+      activeEdges: state.activeEdges,
+      doneEdges: Array.from(state.doneEdges),
+      alarmEdges: state.alarmEdges
+    });
+  }
+
+  function setStatus(tone, text) {
+    el.statusPill.dataset.tone = tone;
+    el.statusText.textContent = text;
+  }
+
+  function markNodeDone(id) { state.doneNodes.add(id); }
+  function markEdgeDone(id) { state.doneEdges.add(id); }
+
+  // Helper: inspect water level & temperature when turning power ON
+  function announcePowerOnStatus() {
+    if (state.waterMl < CONSTANTS.WATER_NEED) {
+      state.stats.alarms++;
+      setStatus("alarm-water", `Nguồn ON • HẾT NƯỚC (${Math.round(state.waterMl)} ml)`);
+      renderBanner(
+        "alarm-water",
+        "HẾT NƯỚC",
+        `Kiểm tra khi bật nguồn: <strong>Bình nước nóng không đủ nước</strong> (${Math.round(state.waterMl)} ml &lt; ${CONSTANTS.WATER_NEED} ml). Đã ngắt thanh nhiệt chống cháy khô — vui lòng châm nước!`,
+        [{ label: "+ Châm đầy nước (1000 ml)", cls: "water", onClick: refillWater }]
+      );
+      addLog(`Bật nguồn → Kiểm tra bình nước: HẾT NƯỚC (${Math.round(state.waterMl)} ml < 120 ml)! Ngắt thanh nhiệt bảo vệ.`, "err");
+      window.CoffeeAudio.alarm("red");
+    } else if (state.waterTemp < CONSTANTS.TEMP_READY) {
+      setStatus("heating", `Đang đun sôi nước (${Math.round(state.waterTemp)}°C / 90°C)`);
+      renderBanner(
+        "heating",
+        "ĐANG ĐUN SÔI",
+        `Kiểm tra khi bật nguồn: Đủ nước (<strong>${Math.round(state.waterMl)} ml</strong>), nhưng cảm biến nhiệt độ báo <strong>${Math.round(state.waterTemp)}°C</strong> (&lt; 90°C). Đang bật thanh nhiệt đun sôi...`
+      );
+      addLog(`Bật nguồn → Đủ nước (${Math.round(state.waterMl)} ml), nhiệt độ ${Math.round(state.waterTemp)}°C chưa đủ 90°C → Bắt đầu đun sôi.`, "warn");
+    } else {
+      setStatus("idle", `Nguồn ON • Nước đủ nhiệt (${Math.round(state.waterTemp)}°C)`);
+      renderBanner(
+        "info",
+        "NGUỒN ON",
+        `Kiểm tra khi bật nguồn: <strong>Đủ nước (${Math.round(state.waterMl)} ml) &amp; đủ nhiệt (${Math.round(state.waterTemp)}°C)</strong>. Chọn <strong>Cà phê đen / Cà phê sữa</strong> rồi nhấn <strong>START</strong>!`
+      );
+      addLog(`Bật nguồn → Kiểm tra OK: Đủ nước (${Math.round(state.waterMl)} ml), đủ nhiệt (${Math.round(state.waterTemp)}°C).`, "ok");
+    }
+    if (!state.cupPresent) {
+      addLog("Cảnh báo cảm biến ly: Hiện CHƯA CÓ LY tại vị trí lấy cà phê.", "warn");
+    }
+  }
+
+  // ================= MAIN SIMULATION CYCLE =================
+  async function startCycle() {
+    cancelWaiters();
+    clearActuators();
+    clearTrace();
+
+    const runId = ++state.runId;
+    state.savedMode = null;
+    state.savedSugar = null;
+    state.lockedParams = false;
+    state.lampRedOn = false;
+    state.lampYellowOn = false;
+    state.mixFill = 0;
+    state.mixColor = "#33190d";
+    state.mixerRemain = CONSTANTS.DUR_MIX;
+    state.mixerProgress = 0;
+    state.outletRemain = CONSTANTS.DUR_POUR;
+    state.outletProgress = 0;
+    if (state.cupPresent && state.cupServedFull) {
+      state.cupFill = 0;
+      state.cupServedFull = false;
+    }
+
+    // B1
+    state.phase = "EXTRACTING";
+    state.doneNodes.add("start");
+    state.doneEdges.add("e_start_b1");
+    state.activeNodes = ["b1"];
+    state.activeEdges = ["e_b1_b2"];
+    state.stepStates[1] = "active";
+    setStatus("running", "Bước 1 • Khởi tạo chu trình");
+    renderBanner("running", "BƯỚC 1", "Bắt đầu chu trình & xác nhận thông số khởi tạo hiện tại của máy...");
+    addLog("START → Bước 1: Khởi tạo thông số chu trình mới.", "info");
+    renderAll();
+
+    if (!(await waitPause(runId, 0.35))) return;
+    markNodeDone("b1");
+    markEdgeDone("e_b1_b2");
+    state.stepStates[1] = "done";
+
+    // B2: Nguồn ON?
+    state.activeNodes = ["b2_dec"];
+    state.activeEdges = [];
+    state.stepStates[2] = "active";
+    setStatus("running", "Bước 2 • Kiểm tra nguồn ON?");
+    renderAll();
+    if (!(await waitPause(runId, 0.35))) return;
+
+    if (!state.power) {
+      state.phase = "OFF_STOP";
+      state.stepStates[2] = "alarm-off";
+      state.stepStates[10] = "alarm-off";
+      state.activeNodes = ["b2_off", "stop"];
+      state.alarmNodes = { b2_dec: "alarm-off", b2_off: "alarm-off" };
+      state.alarmEdges = { e_b2_no: "off", e_off_stop: "off" };
+      setStatus("idle", "Bước 2 → 10 • Máy trạng thái OFF");
+      renderBanner(
+        "off",
+        "MÁY OFF",
+        "Kiểm tra nguồn: <strong>NO (OFF)</strong>. Hệ thống báo <strong>\"Máy trạng thái OFF\"</strong> và chuyển thẳng đến <strong>Bước 10 (STOP)</strong>.",
+        [{ label: "Bật nguồn ON & Pha ngay", onClick: () => { setPower(true); startCycle(); } }]
+      );
+      addLog("Bước 2 (Nguồn ON? = NO): Báo \"Máy trạng thái OFF\" → chuyển thẳng đến Bước 10 (STOP).", "warn");
+      window.CoffeeAudio.alarm("cup");
+      renderAll();
+      return;
+    }
+
+    markNodeDone("b2_dec");
+    markEdgeDone("e_b2_yes");
+
+    // B2+: Kiểm tra đủ nước & nhiệt độ sôi (>= 90°C)
+    async function ensureHotWaterReady() {
+      while (state.waterMl < CONSTANTS.WATER_NEED) {
+        state.phase = "ALARM_WATER";
+        state.stats.alarms++;
+        state.stepStates[2] = "alarm-water";
+        state.activeNodes = [];
+        state.alarmNodes = { b2_water: "alarm-water", b2_water_alarm: "alarm-water", b2_water_refill: "alarm-water" };
+        state.alarmEdges = { e_wtr_no: "water", e_wtr_loop: "water" };
+        setStatus("alarm-water", `Bước 2 • Hết nước nóng (${Math.round(state.waterMl)} ml)`);
+        renderBanner(
+          "alarm-water",
+          "HẾT NƯỚC",
+          `Cảnh báo: <strong>Bình nước nóng không đủ nước</strong> (${Math.round(state.waterMl)} ml &lt; ${CONSTANTS.WATER_NEED} ml). Đã ngắt thanh nhiệt — chờ người đứng quầy châm thêm nước.`,
+          [{ label: "+ Châm đầy nước (1000 ml)", cls: "water", onClick: refillWater }]
+        );
+        addLog(`Bước 2 (Đủ nước? = NO): ${Math.round(state.waterMl)} ml < 120 ml → Cảnh báo hết nước, ngắt thanh nhiệt.`, "err");
+        window.CoffeeAudio.alarm("red");
+        renderAll();
+
+        const ok = await new Promise((res) => { waterResolver = res; });
+        if (!ok || state.runId !== runId) return false;
+      }
+
+      state.alarmNodes = {};
+      state.alarmEdges = {};
+      markNodeDone("b2_water");
+      markEdgeDone("e_wtr_yes");
+      addLog(`Bước 2 (Đủ nước? = YES): Bình có ${Math.round(state.waterMl)} ml nước.`, "ok");
+
+      // Now check temperature sensor >= 90°C (auto-heats in tickHeater!)
+      if (state.waterTemp < CONSTANTS.TEMP_READY) {
+        state.stepStates[2] = "heating";
+        state.phase = "HEATING_WAIT";
+        state.activeNodes = [];
+        state.alarmNodes = { b2_temp: "heating", b2_heat: "heating" };
+        state.alarmEdges = { e_tmp_no: "heating", e_tmp_loop: "heating" };
+        setStatus("heating", `Bước 2 • Đang đun sôi (${Math.round(state.waterTemp)}°C / 90°C)`);
+        renderBanner(
+          "heating",
+          "ĐANG ĐUN SÔI",
+          `Cảm biến nhiệt độ: <strong>${Math.round(state.waterTemp)}°C</strong> &lt; 90°C (chưa đủ nhiệt). Đang bật thanh nhiệt đun sôi nước nóng, vui lòng chờ...`
+        );
+        addLog(`Bước 2 (CB nhiệt ≥ 90°C? = NO): ${Math.round(state.waterTemp)}°C → Bật thanh nhiệt đun sôi.`, "warn");
+        renderAll();
+
+        const ok = await new Promise((res) => { tempResolver = res; });
+        if (!ok || state.runId !== runId) return false;
+      }
+
+      state.alarmNodes = {};
+      state.alarmEdges = {};
+      markNodeDone("b2_temp");
+      markEdgeDone("e_tmp_yes");
+      state.stepStates[2] = "done";
+      return true;
+    }
+
+    if (!(await ensureHotWaterReady())) return;
+
+    // B3: Đọc công tắc chọn cà phê & mức đường
+    state.phase = "WAIT_MODE";
+    state.stepStates[3] = "active";
+    if (state.coffeeMode === "off") {
+      state.activeNodes = ["b3_in", "b3_dec"];
+      state.activeEdges = ["e_b3in_dec", "e_b3_loop"];
+      setStatus("wait", "Bước 3 • Chờ chọn cà phê (ĐEN / SỮA)");
+      renderBanner(
+        "wait",
+        "BƯỚC 3",
+        "Công tắc chọn cà phê đang ở vị trí <strong>TẮT</strong>. Hãy chọn <strong>Cà phê đen</strong> hoặc <strong>Cà phê sữa</strong> (có sữa sẵn, không cần thêm đường).",
+        [
+          { label: "Chọn Cà phê đen", onClick: () => setCoffeeMode("black") },
+          { label: "Chọn Cà phê sữa", onClick: () => setCoffeeMode("milk") }
+        ]
+      );
+      addLog("Bước 3: Công tắc chọn cà phê đang TẮT → lặp chờ chọn chế độ.", "warn");
+      renderAll();
+
+      const ok = await new Promise((res) => { modeResolver = res; });
+      if (!ok || state.runId !== runId) return;
+    } else {
+      state.activeNodes = ["b3_in", "b3_dec"];
+      state.activeEdges = ["e_b3in_dec"];
+      renderAll();
+      if (!(await waitPause(runId, 0.35))) return;
+    }
+
+    state.savedMode = state.coffeeMode;
+    state.savedSugar = state.sugarLevel;
+    state.lockedParams = true;
+    markNodeDone("b3_in");
+    markNodeDone("b3_dec");
+    markEdgeDone("e_b3in_dec");
+    markEdgeDone("e_b3_yes");
+    state.activeNodes = ["b3_save"];
+    state.activeEdges = [];
+
+    const modeVi = state.savedMode === "milk" ? "CÀ PHÊ SỮA" : "CÀ PHÊ ĐEN";
+    const sugarVi = state.savedMode === "milk" ? "KHÔNG ĐƯỜNG" : state.savedSugar === "less" ? "ÍT NGỌT" : "BÌNH THƯỜNG";
+    addLog(`Bước 3: Đã lưu [${modeVi}] • [${sugarVi}].`, "ok");
+    renderAll();
+
+    if (!(await waitPause(runId, 0.45))) return;
+    markNodeDone("b3_save");
+    state.stepStates[3] = "done";
+
+    // Optional early cup check (Lưu đồ ảnh)
+    if (state.strictEarlyCup) {
+      markEdgeDone("e_save_ec");
+      while (!state.cupPresent) {
+        state.phase = "EARLY_CUP_WAIT";
+        state.stepStates[4] = "alarm-cup";
+        state.activeNodes = [];
+        state.alarmNodes = { b4_cup_dec: "alarm-cup", b4_cup_warn: "alarm-cup" };
+        state.alarmEdges = { e_ec_no: "cup", e_ec_loop: "cup" };
+        setStatus("wait", "Lưu đồ ảnh • Cảnh báo: Chưa có ly!");
+        renderBanner(
+          "wait",
+          "CHƯA CÓ LY",
+          "(Chế độ lưu đồ ảnh) Chưa phát hiện ly trước khi chiết xuất! Hãy nhấn vào khay hoặc bấm nút bên cạnh để đặt ly.",
+          [{ label: "Đặt ly vào khay", cls: "cup", onClick: () => setCup(true) }]
+        );
+        addLog("Kiểm tra ly sớm (Lưu đồ ảnh) = NO → Cảnh báo chưa có ly.", "warn");
+        window.CoffeeAudio.alarm("cup");
+        renderAll();
+
+        const ok = await new Promise((res) => { cupResolver = res; });
+        if (!ok || state.runId !== runId) return;
+      }
+      state.alarmNodes = {};
+      state.alarmEdges = {};
+      markNodeDone("b4_cup_dec");
+      markEdgeDone("e_prev_b4");
+      addLog("Kiểm tra ly sớm = YES → Tiếp tục chiết xuất nước nóng.", "ok");
+    } else {
+      markEdgeDone("e_prev_b4");
+    }
+
+    // Safety re-verify water & temp right before extraction (in case user drained/cooled tank during B3)
+    if (state.waterMl < CONSTANTS.WATER_NEED || state.waterTemp < CONSTANTS.TEMP_READY) {
+      if (!(await ensureHotWaterReady())) return;
+    }
+
+    // ================= BƯỚC 4: CHIẾT XUẤT CÀ PHÊ =================
+    state.phase = "EXTRACTING";
+    state.pumpWaterOn = true;
+    state.stepStates[4] = "active";
+    state.activeNodes = ["b4"];
+    state.activeEdges = ["e_prev_b4"];
+    state.mixColor = "#2d160b";
+    const startWater = state.waterMl;
+    setStatus("running", `Bước 4 • Chiết xuất (${Math.round(state.waterTemp)}°C • 9 bar)`);
+    renderBanner("running", "BƯỚC 4", `Bật bơm nước nóng áp suất cao (<strong>${Math.round(state.waterTemp)}°C</strong>, 9 bar) đẩy <strong>120 ml nước</strong> qua hạt cà phê vào hộp chứa...`);
+    addLog(`Bước 4: Bật bơm nước nóng (120 ml, ${Math.round(state.waterTemp)}°C) chiết xuất vào hộp chứa.`, "info");
+    window.CoffeeAudio.brewStart();
+    renderAll();
+
+    const targetCoffeeFill = state.savedMode === "milk" ? 0.62 : 0.78;
+    const extOk = await runTimed(runId, CONSTANTS.DUR_EXTRACT, (p) => {
+      state.waterMl = Math.max(0, startWater - CONSTANTS.WATER_NEED * p);
+      state.mixFill = p * targetCoffeeFill;
+      renderMachineSvg();
+      renderAlarmRail();
+    });
+    if (!extOk) return;
+
+    state.pumpWaterOn = false;
+    window.CoffeeAudio.stopMotor();
+    markNodeDone("b4");
+    markEdgeDone("e_b4_b5");
+    state.stepStates[4] = "done";
+    addLog(`Bước 4 hoàn tất: Đã chiết xuất cà phê (còn ${Math.round(state.waterMl)} ml nước trong bình).`, "ok");
+
+    // ================= BƯỚC 5 / BƯỚC 6 (CÀ PHÊ SỮA BỎ QUA ĐƯỜNG!) =================
+    state.stepStates[5] = "active";
+    state.activeNodes = ["b5_mode"];
+    state.activeEdges = [];
+    setStatus("running", "Bước 5 • Kiểm tra chọn cà phê sữa?");
+    renderAll();
+    if (!(await waitPause(runId, 0.38))) return;
+
+    if (state.savedMode === "milk") {
+      // CÀ PHÊ SỮA -> CHECK MILK -> PUMP MILK -> SKIP SUGAR COMPLETELY -> BƯỚC 7!
+      markNodeDone("b5_mode");
+      markEdgeDone("e_b5m_yes");
+      state.activeNodes = ["b5_lvl"];
+      renderAll();
+      if (!(await waitPause(runId, 0.35))) return;
+
+      while (state.milkMl < CONSTANTS.MILK_NEED) {
+        state.phase = "ALARM_MILK";
+        state.lampRedOn = true;
+        state.stats.alarms++;
+        state.stepStates[5] = "alarm-red";
+        state.activeNodes = [];
+        state.alarmNodes = { b5_lvl: "alarm-red", b5_alarm: "alarm-red" };
+        state.alarmEdges = { e_b5l_no: "red", e_b5_loop: "red" };
+        setStatus("alarm-red", "Bước 5 • DỪNG — Thiếu sữa (Đèn ĐỎ sáng)");
+        renderBanner(
+          "alarm-red",
+          "ĐÈN ĐỎ SÁNG",
+          `Cảnh báo: <strong>Mức sữa không đủ</strong> (${Math.round(state.milkMl)} ml &lt; ${CONSTANTS.MILK_NEED} ml). Máy tự động dừng và bật đèn đỏ — chờ người đứng quầy bổ sung sữa.`,
+          [{ label: "+ Bổ sung sữa (Đầy bình)", cls: "red", onClick: refillMilk }]
+        );
+        addLog(`Bước 5 (Đủ lượng sữa? = NO): ${Math.round(state.milkMl)} ml < 60 ml → DỪNG MÁY, bật ĐÈN ĐỎ.`, "err");
+        window.CoffeeAudio.alarm("red");
+        renderAll();
+
+        const ok = await new Promise((res) => { milkResolver = res; });
+        if (!ok || state.runId !== runId) return;
+      }
+
+      state.lampRedOn = false;
+      state.alarmNodes = {};
+      state.alarmEdges = {};
+      markNodeDone("b5_lvl");
+      markEdgeDone("e_b5l_yes");
+
+      state.phase = "PUMP_MILK";
+      state.pumpMilkOn = true;
+      state.stepStates[5] = "active";
+      state.activeNodes = ["b5_pump"];
+      state.activeEdges = ["e_b5l_yes"];
+      const startMilk = state.milkMl;
+      setStatus("running", "Bước 5 • Đang bơm sữa vào hộp chứa");
+      renderBanner("running", "BƯỚC 5", "Đủ lượng sữa (<strong>YES</strong>). Đang bơm <strong>60 ml sữa tươi</strong> vào hộp chứa (<em>cà phê sữa không cần thêm đường</em>)...");
+      addLog("Bước 5: Đủ lượng sữa → Bật bơm đẩy 60 ml sữa vào hộp chứa.", "info");
+      window.CoffeeAudio.milkStart();
+      renderAll();
+
+      const milkOk = await runTimed(runId, CONSTANTS.DUR_MILK, (p) => {
+        state.milkMl = Math.max(0, startMilk - CONSTANTS.MILK_NEED * p);
+        state.mixFill = targetCoffeeFill + 0.30 * p;
+        state.mixColor = lerpColor("#2d160b", "#8a5632", p * 0.72);
+        renderMachineSvg();
+        renderAlarmRail();
+      });
+      if (!milkOk) return;
+
+      state.pumpMilkOn = false;
+      window.CoffeeAudio.stopMotor();
+      markNodeDone("b5_pump");
+      markEdgeDone("e_b5p_b7");
+      state.stepStates[5] = "done";
+
+      // Mark sugar branch skipped!
+      state.skippedNodes.add("b6_lvl");
+      state.skippedNodes.add("b6_alarm");
+      state.skippedNodes.add("b6_refill");
+      state.skippedNodes.add("b6_disp");
+      state.stepStates[6] = "skipped";
+      addLog(`Bước 5 hoàn tất (còn ${Math.round(state.milkMl)} ml sữa). Bước 6: Bỏ qua đường vì Cà phê sữa đã có sữa.`, "ok");
+    } else {
+      // CÀ PHÊ ĐEN -> SKIP MILK -> BƯỚC 6 SUGAR CHECK & DISPENSE!
+      markNodeDone("b5_mode");
+      markEdgeDone("e_b5m_no");
+      state.skippedNodes.add("b5_lvl");
+      state.skippedNodes.add("b5_alarm");
+      state.skippedNodes.add("b5_pump");
+      state.stepStates[5] = "done";
+      addLog("Bước 5 (Chọn cà phê sữa? = NO): Chế độ Cà phê đen → sang Bước 6 kiểm tra đường.", "info");
+
+      state.stepStates[6] = "active";
+      state.activeNodes = ["b6_lvl"];
+      state.activeEdges = [];
+      const needSugar = sugarRequired(state.savedSugar);
+      setStatus("running", "Bước 6 • Kiểm tra đủ lượng đường?");
+      renderAll();
+      if (!(await waitPause(runId, 0.38))) return;
+
+      while (state.sugarG < needSugar) {
+        state.phase = "ALARM_SUGAR";
+        state.lampYellowOn = true;
+        state.stats.alarms++;
+        state.stepStates[6] = "alarm-yellow";
+        state.activeNodes = [];
+        state.alarmNodes = { b6_lvl: "alarm-yellow", b6_alarm: "alarm-yellow", b6_refill: "alarm-yellow" };
+        state.alarmEdges = { e_b6l_no: "yellow", e_b6_loop: "yellow" };
+        setStatus("alarm-yellow", "Bước 6 • DỪNG — Thiếu đường (Đèn VÀNG sáng)");
+        renderBanner(
+          "alarm-yellow",
+          "ĐÈN VÀNG SÁNG",
+          `Cảnh báo: <strong>Mức đường không đủ</strong> (${Math.round(state.sugarG)} g &lt; ${needSugar} g cho mức <em>${sugarVi}</em>). Máy tự động dừng và bật đèn vàng — chờ người đứng quầy bổ sung đường.`,
+          [{ label: "+ Bổ sung đường (Đầy hũ)", cls: "yellow", onClick: refillSugar }]
+        );
+        addLog(`Bước 6 (Đủ lượng đường? = NO): ${Math.round(state.sugarG)} g < ${needSugar} g → DỪNG MÁY, bật ĐÈN VÀNG.`, "err");
+        window.CoffeeAudio.alarm("yellow");
+        renderAll();
+
+        const ok = await new Promise((res) => { sugarResolver = res; });
+        if (!ok || state.runId !== runId) return;
+      }
+
+      state.lampYellowOn = false;
+      state.alarmNodes = {};
+      state.alarmEdges = {};
+      markNodeDone("b6_lvl");
+      markEdgeDone("e_b6l_yes");
+
+      state.phase = "DISPENSE_SUGAR";
+      state.valveSugarOn = true;
+      state.stepStates[6] = "active";
+      state.activeNodes = ["b6_disp"];
+      state.activeEdges = ["e_b6l_yes"];
+      const startSugar = state.sugarG;
+      const durSugar = state.savedSugar === "less" ? CONSTANTS.DUR_SUGAR_LESS : CONSTANTS.DUR_SUGAR_NORMAL;
+      setStatus("running", `Bước 6 • Đang xả đường (${sugarVi})`);
+      renderBanner("running", "BƯỚC 6", `Đủ lượng đường (<strong>YES</strong>). Mở van xả <strong>${needSugar} g đường cát</strong> (mức <em>${sugarVi}</em>) vào hộp chứa...`);
+      addLog(`Bước 6: Đủ đường → Mở van xả ${needSugar} g đường cát (${sugarVi}).`, "info");
+      window.CoffeeAudio.sugarStart();
+      renderAll();
+
+      const sOk = await runTimed(runId, durSugar, (p) => {
+        state.sugarG = Math.max(0, startSugar - needSugar * p);
+        renderMachineSvg();
+        renderAlarmRail();
+      });
+      if (!sOk) return;
+
+      state.valveSugarOn = false;
+      window.CoffeeAudio.stopMotor();
+      markNodeDone("b6_disp");
+      markEdgeDone("e_b6_b7");
+      state.stepStates[6] = "done";
+      addLog(`Bước 6 hoàn tất: Còn lại ${Math.round(state.sugarG)} g đường trong hũ.`, "ok");
+    }
+
+    // ================= BƯỚC 7: KHUẤY TRỘN HỖN HỢP (t = 5s) =================
+    state.phase = "MIXING";
+    state.mixerOn = true;
+    state.stepStates[7] = "active";
+    state.activeNodes = ["b7_on"];
+    state.activeEdges = [state.savedMode === "milk" ? "e_b5p_b7" : "e_b6_b7"];
+    const startMixColor = state.mixColor;
+    const finalDrinkColor = state.savedMode === "milk" ? "#98633a" : "#261209";
+    setStatus("running", "Bước 7 • Đang khuấy hỗn hợp (5.0s)");
+    renderBanner("running", "BƯỚC 7", "Bật mô tơ khuấy trộn đều hỗn hợp cà phê trong hộp chứa (<strong>t = 5s</strong>)...");
+    addLog("Bước 7: Bật mô tơ khuấy hỗn hợp trong thời gian t = 5s.", "info");
+    window.CoffeeAudio.mixerStart();
+    renderAll();
+
+    const mixOk = await runTimed(runId, CONSTANTS.DUR_MIX, (p, rem) => {
+      state.mixerRemain = rem;
+      state.mixerProgress = p;
+      state.mixColor = lerpColor(startMixColor, finalDrinkColor, p);
+      setStatus("running", `Bước 7 • Đang khuấy (${rem.toFixed(1)}s / 5.0s)`);
+      renderMachineSvg();
+      renderIOTable();
+    });
+    if (!mixOk) return;
+
+    state.mixerOn = false;
+    state.mixerRemain = 0;
+    state.mixerProgress = 1;
+    window.CoffeeAudio.stopMotor();
+    markNodeDone("b7_on");
+    markEdgeDone("e_b7on_off");
+    state.activeNodes = ["b7_off"];
+    renderAll();
+    if (!(await waitPause(runId, 0.35))) return;
+    markNodeDone("b7_off");
+    markEdgeDone("e_b7_b8");
+    state.stepStates[7] = "done";
+    addLog("Bước 7 hoàn tất: Đã tắt mô tơ khuấy, chuyển sang Bước 8.", "ok");
+
+    // ================= BƯỚC 8: KIỂM TRA LY =================
+    state.stepStates[8] = "active";
+    state.activeNodes = ["b8_dec"];
+    state.activeEdges = [];
+    setStatus("running", "Bước 8 • Kiểm tra cảm biến ly");
+    renderAll();
+    if (!(await waitPause(runId, 0.38))) return;
+
+    while (!state.cupPresent) {
+      state.phase = "ALARM_CUP";
+      state.stats.alarms++;
+      state.stepStates[8] = "alarm-cup";
+      state.activeNodes = [];
+      state.alarmNodes = { b8_dec: "alarm-cup", b8_warn: "alarm-cup" };
+      state.alarmEdges = { e_b8_no: "cup", e_b8_loop: "cup" };
+      setStatus("wait", "Bước 8 • Cảnh báo: Chưa có ly!");
+      renderBanner(
+        "wait",
+        "CHƯA CÓ LY",
+        "Cảnh báo cảm biến ly: <strong>KHÔNG CÓ LY</strong> tại vị trí lấy cà phê! Vui lòng đặt ly vào khay để máy xả cà phê.",
+        [{ label: "Đặt ly vào vị trí", cls: "cup", onClick: () => setCup(true) }]
+      );
+      addLog("Bước 8 (Có ly? = NO): Cảnh báo CHƯA CÓ LY → lặp kiểm tra chờ đặt ly.", "warn");
+      window.CoffeeAudio.alarm("cup");
+      renderAll();
+
+      const ok = await new Promise((res) => { cupResolver = res; });
+      if (!ok || state.runId !== runId) return;
+    }
+
+    state.alarmNodes = {};
+    state.alarmEdges = {};
+    markNodeDone("b8_dec");
+    markEdgeDone("e_b8_yes");
+    state.stepStates[8] = "done";
+    addLog("Bước 8 (Có ly? = YES): Đã phát hiện ly tại vị trí lấy cà phê.", "ok");
+
+    // ================= BƯỚC 9: XẢ THÀNH PHẨM RA LY (t = 10s) =================
+    state.phase = "POURING";
+    state.valveOutOn = true;
+    state.cupColor = state.mixColor;
+    state.stepStates[9] = "active";
+    state.activeNodes = ["b9_on"];
+    state.activeEdges = ["e_b8_yes"];
+    const startMixFill = state.mixFill;
+    setStatus("running", "Bước 9 • Đang xả ra ly (10.0s)");
+    renderBanner("running", "BƯỚC 9", "Mở van xả hỗn hợp đã khuấy từ hộp chứa ra ly tại vị trí lấy cà phê (<strong>t = 10s</strong>)...");
+    addLog("Bước 9: Mở van xả hỗn hợp ra ly trong thời gian t = 10s.", "info");
+    window.CoffeeAudio.pourStart();
+    renderAll();
+
+    const pourOk = await runTimed(runId, CONSTANTS.DUR_POUR, (p, rem) => {
+      state.outletRemain = rem;
+      state.outletProgress = p;
+      state.mixFill = Math.max(0, startMixFill * (1 - p));
+      state.cupFill = p * (state.savedMode === "milk" ? 0.92 : 0.78);
+      setStatus("running", `Bước 9 • Đang xả ra ly (${rem.toFixed(1)}s / 10.0s)`);
+      renderMachineSvg();
+      renderIOTable();
+    });
+    if (!pourOk) return;
+
+    state.valveOutOn = false;
+    state.outletRemain = 0;
+    state.outletProgress = 1;
+    state.cupServedFull = true;
+    window.CoffeeAudio.stopMotor();
+    markNodeDone("b9_on");
+    markEdgeDone("e_b9on_off");
+    state.activeNodes = ["b9_off"];
+    renderAll();
+    if (!(await waitPause(runId, 0.35))) return;
+    markNodeDone("b9_off");
+    markEdgeDone("e_b9_stop");
+    state.stepStates[9] = "done";
+    addLog("Bước 9 hoàn tất: Đã đóng van xả hỗn hợp.", "ok");
+
+    // ================= BƯỚC 10: KẾT THÚC =================
+    state.phase = "DONE";
+    state.lockedParams = false;
+    state.stats.total++;
+    if (state.savedMode === "milk") state.stats.milk++;
+    else state.stats.black++;
+
+    state.stepStates[10] = "done";
+    state.activeNodes = ["stop"];
+    state.doneNodes.add("stop");
+    setStatus("done", "Bước 10 • Hoàn tất chu trình (STOP)");
+    renderBanner(
+      "done",
+      "HOÀN TẤT (B10)",
+      `Đã pha xong <strong>${modeVi} (${sugarVi})</strong>! Nhấn vào ly để lấy thưởng thức, hoặc bấm <strong>Pha ly tiếp</strong> để bắt đầu chu trình mới.`,
+      [{ label: "Pha ly tiếp", onClick: prepareNextCup }]
+    );
+    addLog(`Bước 10 (STOP): Hoàn tất 1 ly ${modeVi} • ${sugarVi}.`, "ok");
+    window.CoffeeAudio.done();
+    showToast(`Hoàn tất: ${modeVi} (${sugarVi})`);
+    renderAll();
+  }
+
+  // ================= HARDWARE & USER HANDLERS =================
+  function setPower(on) {
+    if (state.power === on) return;
+    state.power = on;
+    window.CoffeeAudio.power(on);
+
+    if (!on) {
+      const wasRunning = ["ALARM_WATER", "HEATING_WAIT", "EARLY_CUP_WAIT", "EXTRACTING", "PUMP_MILK", "ALARM_MILK", "DISPENSE_SUGAR", "ALARM_SUGAR", "MIXING", "ALARM_CUP", "POURING", "WAIT_MODE"].includes(state.phase);
+      cancelWaiters();
+      state.runId++;
+      clearActuators();
+      state.heatingOn = false;
+      state.lampRedOn = false;
+      state.lampYellowOn = false;
+      state.lockedParams = false;
+      if (wasRunning) {
+        state.phase = "OFF_STOP";
+        state.alarmNodes = { b2_dec: "alarm-off", b2_off: "alarm-off" };
+        state.alarmEdges = { e_b2_no: "off", e_off_stop: "off" };
+        state.activeNodes = ["b2_off", "stop"];
+        state.stepStates[2] = "alarm-off";
+        state.stepStates[10] = "alarm-off";
+        setStatus("idle", "Đã tắt nguồn • Dừng khẩn cấp");
+        renderBanner("off", "NGUỒN OFF", "Bạn đã ngắt công tắc nguồn trong lúc máy hoạt động. Hệ thống dừng an toàn (<strong>Máy trạng thái OFF</strong>).");
+        addLog("Ngắt công tắc nguồn (OFF) → Dừng khẩn cấp bơm, van, mô tơ & thanh nhiệt.", "err");
+      } else {
+        setStatus("idle", "Bước 1 • Nguồn đang OFF");
+        renderBanner("info", "NGUỒN OFF", "Công tắc nguồn đang <strong>OFF</strong>. Nhấn START sẽ báo \"Máy trạng thái OFF\".");
+        addLog("Gạt công tắc nguồn → OFF (tắt thanh nhiệt).", "info");
+      }
+    } else {
+      announcePowerOnStatus();
+    }
+    renderAll();
+  }
+
+  function setCoffeeMode(mode) {
+    if (state.lockedParams) return;
+    state.coffeeMode = mode;
+    window.CoffeeAudio.click();
+    const label = mode === "black" ? "CÀ PHÊ ĐEN" : mode === "milk" ? "CÀ PHÊ SỮA (Không cần đường)" : "TẮT";
+    addLog(`Gạt công tắc chọn cà phê → ${label}.`, "info");
+
+    if (state.phase === "WAIT_MODE" && mode !== "off" && modeResolver) {
+      const r = modeResolver;
+      modeResolver = null;
+      r(true);
+    }
+    renderAll();
+  }
+
+  function setSugarLevel(level) {
+    if (state.lockedParams || state.coffeeMode === "milk") return;
+    state.sugarLevel = level;
+    window.CoffeeAudio.click();
+    addLog(`Gạt công tắc mức đường → ${level === "less" ? "ÍT NGỌT (10g)" : "BÌNH THƯỜNG (25g)"}.`, "info");
+    renderAll();
+  }
+
+  function applyWaterRefill(targetMl, logMsg) {
+    const oldMl = state.waterMl;
+    const oldTemp = state.waterTemp;
+    const added = Math.max(0, targetMl - oldMl);
+    if (added > 0) {
+      // Blend existing hot water with cold tap refill (~25°C)
+      const blended = (oldMl * oldTemp + added * CONSTANTS.TEMP_MIN_COLD) / targetMl;
+      state.waterTemp = Math.max(CONSTANTS.TEMP_MIN_COLD, Math.min(CONSTANTS.TEMP_TARGET, blended));
+    }
+    state.waterMl = targetMl;
+    if (state.waterTemp < CONSTANTS.TEMP_READY) lastLoggedReady = false;
+    window.CoffeeAudio.refill();
+    addLog(`${logMsg} (Nhiệt độ sau khi châm: ${Math.round(state.waterTemp)}°C).`, "ok");
+    showToast(`Đã châm nước (${Math.round(targetMl)} ml • ${Math.round(state.waterTemp)}°C)`);
+
+    if (state.waterMl >= CONSTANTS.WATER_NEED && waterResolver) {
+      const r = waterResolver;
+      waterResolver = null;
+      r(true);
+    } else if (state.power && state.phase === "IDLE") {
+      announcePowerOnStatus();
+    }
+    renderAll();
+  }
+
+  function refillWater() {
+    applyWaterRefill(CONSTANTS.WATER_MAX, "Người đứng quầy châm đầy bình nước nóng (1000 ml)");
+  }
+
+  function refillMilk() {
+    state.milkMl = CONSTANTS.MILK_MAX;
+    window.CoffeeAudio.refill();
+    addLog("Người đứng quầy bổ sung đầy sữa tươi (500 ml).", "ok");
+    showToast("Đã bổ sung đầy bình sữa (500 ml)");
+    if (state.phase === "ALARM_MILK" && milkResolver) {
+      const r = milkResolver;
+      milkResolver = null;
+      r(true);
+    }
+    renderAll();
+  }
+
+  function refillSugar() {
+    state.sugarG = CONSTANTS.SUGAR_MAX;
+    window.CoffeeAudio.refill();
+    addLog("Người đứng quầy bổ sung đầy hũ đường cát (200 g).", "ok");
+    showToast("Đã bổ sung đầy hũ đường (200 g)");
+    if (state.phase === "ALARM_SUGAR" && sugarResolver) {
+      const r = sugarResolver;
+      sugarResolver = null;
+      r(true);
+    }
+    renderAll();
+  }
+
+  function setCup(present) {
+    if (state.cupPresent === present) return;
+    state.cupPresent = present;
+    window.CoffeeAudio.cup(present);
+
+    if (!present) {
+      if (state.cupServedFull) {
+        showToast("Đã lấy ly cà phê! Cảnh báo: Hiện chưa có ly.");
+        addLog("Người dùng đã lấy ly cà phê khỏi khay → Cảnh báo CHƯA CÓ LY bật sáng.", "ok");
+      } else {
+        addLog("Đã nhấc ly khỏi khay → Cảnh báo CHƯA CÓ LY bật sáng.", "warn");
+      }
+      state.cupFill = 0;
+      state.cupServedFull = false;
+    } else {
+      state.cupFill = 0;
+      state.cupServedFull = false;
+      addLog("Đã đặt ly vào vị trí lấy cà phê (Cảm biến = CÓ LY).", "ok");
+      if ((state.phase === "ALARM_CUP" || state.phase === "EARLY_CUP_WAIT") && cupResolver) {
+        const r = cupResolver;
+        cupResolver = null;
+        r(true);
+      }
+    }
+    renderAll();
+  }
+
+  function prepareNextCup() {
+    cancelWaiters();
+    state.runId++;
+    clearActuators();
+    clearTrace();
+    state.power = true;
+    state.coffeeMode = "off";
+    state.savedMode = null;
+    state.savedSugar = null;
+    state.lockedParams = false;
+    state.lampRedOn = false;
+    state.lampYellowOn = false;
+    state.mixFill = 0;
+    state.cupFill = 0;
+    state.cupServedFull = false;
+    state.mixerRemain = CONSTANTS.DUR_MIX;
+    state.mixerProgress = 0;
+    state.outletRemain = CONSTANTS.DUR_POUR;
+    state.outletProgress = 0;
+    startCycle();
+  }
+
+  function resetToStep1() {
+    cancelWaiters();
+    state.runId++;
+    clearActuators();
+    clearTrace();
+    state.power = false;
+    state.heatingOn = false;
+    state.coffeeMode = "off";
+    state.sugarLevel = "normal";
+    state.savedMode = null;
+    state.savedSugar = null;
+    state.lockedParams = false;
+    state.lampRedOn = false;
+    state.lampYellowOn = false;
+    state.mixFill = 0;
+    state.mixColor = "#33190d";
+    state.cupFill = 0;
+    state.cupServedFull = false;
+    state.mixerRemain = CONSTANTS.DUR_MIX;
+    state.mixerProgress = 0;
+    state.outletRemain = CONSTANTS.DUR_POUR;
+    state.outletProgress = 0;
+    state.phase = "IDLE";
+    state.activeNodes = ["b1"];
+    state.stepStates[1] = "active";
+    setStatus("idle", "Bước 1 • Sẵn sàng (Nguồn OFF)");
+    renderBanner(
+      "info",
+      "BƯỚC 1",
+      "Hệ thống khởi tạo mặc định: Nguồn <strong>OFF</strong>, chọn cà phê <strong>TẮT</strong>, mức đường <strong>BÌNH THƯỜNG</strong>. Khi bật nguồn <strong>ON</strong>, máy sẽ kiểm tra mực nước và nhiệt độ sôi (&ge; 90°C)."
+    );
+    addLog("Khởi tạo lại mặc định (Bước 1): Nguồn OFF, chọn cà phê TẮT, mức đường BÌNH THƯỜNG.", "info");
+    renderAll();
+  }
+
+  function bindEvents() {
+    el.powerBtn.addEventListener("click", () => setPower(!state.power));
+
+    document.querySelectorAll(".tri-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setCoffeeMode(btn.dataset.mode));
+    });
+    document.querySelectorAll(".bi-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setSugarLevel(btn.dataset.sugar));
+    });
+
+    el.startBtn.addEventListener("click", () => startCycle());
+    el.nextCupBtn.addEventListener("click", () => prepareNextCup());
+    el.resetBtn.addEventListener("click", () => resetToStep1());
+
+    // Water slider & button
+    el.waterRange.addEventListener("input", () => {
+      const next = Number(el.waterRange.value);
+      const old = state.waterMl;
+      if (next > old) {
+        const added = next - old;
+        state.waterTemp = Math.max(CONSTANTS.TEMP_MIN_COLD, (old * state.waterTemp + added * CONSTANTS.TEMP_MIN_COLD) / next);
+        if (state.waterTemp < CONSTANTS.TEMP_READY) lastLoggedReady = false;
+      }
+      state.waterMl = next;
+      if (state.waterMl >= CONSTANTS.WATER_NEED && state.phase === "ALARM_WATER" && waterResolver) {
+        addLog(`Cảm biến mức nước phát hiện đủ nước (${Math.round(state.waterMl)} ml) → Tiếp tục kiểm tra nhiệt độ.`, "ok");
+        const r = waterResolver;
+        waterResolver = null;
+        r(true);
+      }
+      renderAll();
+    });
+    el.refillWaterBtn.addEventListener("click", refillWater);
+
+    el.milkRange.addEventListener("input", () => {
+      state.milkMl = Number(el.milkRange.value);
+      if (state.phase === "ALARM_MILK" && state.milkMl >= CONSTANTS.MILK_NEED && milkResolver) {
+        addLog(`Cảm biến mức sữa phát hiện đủ sữa (${Math.round(state.milkMl)} ml) → Tiếp tục.`, "ok");
+        const r = milkResolver;
+        milkResolver = null;
+        r(true);
+      }
+      renderAll();
+    });
+    el.sugarRange.addEventListener("input", () => {
+      state.sugarG = Number(el.sugarRange.value);
+      const req = sugarRequired(state.savedSugar || state.sugarLevel);
+      if (state.phase === "ALARM_SUGAR" && state.sugarG >= req && sugarResolver) {
+        addLog(`Cảm biến mức đường phát hiện đủ đường (${Math.round(state.sugarG)} g) → Tiếp tục.`, "ok");
+        const r = sugarResolver;
+        sugarResolver = null;
+        r(true);
+      }
+      renderAll();
+    });
+
+    el.refillMilkBtn.addEventListener("click", refillMilk);
+    el.refillSugarBtn.addEventListener("click", refillSugar);
+    el.toggleCupBtn.addEventListener("click", () => setCup(!state.cupPresent));
+
+    el.cupZone.addEventListener("click", () => setCup(!state.cupPresent));
+    el.cupZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setCup(!state.cupPresent);
+      }
+    });
+
+    // Presets
+    $("presetReady").addEventListener("click", () => {
+      state.waterMl = 1000;
+      state.waterTemp = CONSTANTS.TEMP_TARGET;
+      state.milkMl = 500;
+      state.sugarG = 200;
+      if (!state.cupPresent) setCup(true);
+      if (!state.power) state.power = true;
+      window.CoffeeAudio.refill();
+      if (waterResolver) { const r = waterResolver; waterResolver = null; r(true); }
+      if (tempResolver) { const r = tempResolver; tempResolver = null; r(true); }
+      if (state.phase === "ALARM_MILK" && milkResolver) { const r = milkResolver; milkResolver = null; r(true); }
+      if (state.phase === "ALARM_SUGAR" && sugarResolver) { const r = sugarResolver; sugarResolver = null; r(true); }
+      if (state.phase === "IDLE" || state.phase === "OFF_STOP" || state.phase === "DONE") {
+        setStatus("idle", "Nguồn ON • Đầy nguyên liệu & nước 92°C");
+        renderBanner("done", "SẴN SÀNG", "Đã bật nguồn, châm đầy nước nóng (<strong>92°C</strong>), sữa, đường và đặt ly sẵn!");
+      }
+      showToast("Đã nạp đầy nguyên liệu & nước nóng 92°C!");
+      addLog("Preset: Nạp đầy nước (1000 ml • 92°C), sữa, đường và đặt ly sẵn.", "ok");
+      renderAll();
+    });
+
+    $("presetNoWater").addEventListener("click", () => {
+      state.waterMl = 40;
+      state.heatingOn = false;
+      showToast("Kịch bản: Bình nước còn 40 ml (< 120 ml) → Cảnh báo HẾT NƯỚC!");
+      addLog("Preset kịch bản: Giảm nước trong bình còn 40 ml để thử cảnh báo hết nước.", "warn");
+      if (state.power && (state.phase === "IDLE" || state.phase === "OFF_STOP" || state.phase === "DONE")) {
+        announcePowerOnStatus();
+      }
+      renderAll();
+    });
+
+    $("presetColdWater").addEventListener("click", () => {
+      if (state.waterMl < CONSTANTS.WATER_NEED) state.waterMl = 600;
+      state.waterTemp = 30;
+      lastLoggedReady = false;
+      showToast("Kịch bản: Nước nguội 30°C (< 90°C) → Sẽ bật thanh nhiệt đun sôi!");
+      addLog("Preset kịch bản: Hạ nhiệt độ nước xuống 30°C để thử cảm biến nhiệt & đun sôi.", "warn");
+      if (state.power && (state.phase === "IDLE" || state.phase === "OFF_STOP" || state.phase === "DONE")) {
+        announcePowerOnStatus();
+      }
+      renderAll();
+    });
+
+    $("presetNoMilk").addEventListener("click", () => {
+      state.milkMl = 20;
+      if (!state.lockedParams) { state.power = true; state.coffeeMode = "milk"; }
+      showToast("Kịch bản: Bình sữa còn 20 ml (< 60 ml) → Sẽ sáng ĐÈN ĐỎ!");
+      addLog("Preset kịch bản: Giảm sữa còn 20 ml để thử cảnh báo ĐÈN ĐỎ.", "warn");
+      renderAll();
+    });
+
+    $("presetNoSugar").addEventListener("click", () => {
+      state.sugarG = 5;
+      if (!state.lockedParams) { state.power = true; state.sugarLevel = "normal"; state.coffeeMode = "black"; }
+      showToast("Kịch bản: Hũ đường còn 5 g (Cà phê đen) → Sẽ sáng ĐÈN VÀNG!");
+      addLog("Preset kịch bản: Giảm đường còn 5 g (chế độ Cà phê đen) để thử cảnh báo ĐÈN VÀNG.", "warn");
+      renderAll();
+    });
+
+    $("presetNoCup").addEventListener("click", () => {
+      if (state.cupPresent) setCup(false);
+      showToast("Cảnh báo: Đã nhấc ly khỏi khay (Chưa có ly)!");
+      renderAll();
+    });
+
+    // Speed buttons
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.speed = Number(btn.dataset.speed);
+        showToast(`Tốc độ mô phỏng: ${state.speed}x`);
+      });
+    });
+
+    // Audio toggle
+    el.soundBtn.addEventListener("click", () => {
+      const next = !window.CoffeeAudio.isEnabled();
+      window.CoffeeAudio.setEnabled(next);
+      el.soundBtn.setAttribute("aria-pressed", String(next));
+      el.soundOn.hidden = !next;
+      el.soundOff.hidden = next;
+      showToast(next ? "Đã bật âm thanh mô phỏng" : "Đã tắt âm thanh");
+    });
+
+    // Flowchart strict early-cup toggle
+    el.strictCheck.addEventListener("change", () => {
+      state.strictEarlyCup = el.strictCheck.checked;
+      window.CoffeeFlowchart.render(el.fcContainer, state.strictEarlyCup, handleFlowchartNodeClick);
+      renderAll();
+      showToast(
+        state.strictEarlyCup
+          ? "Chế độ: Lưu đồ ảnh (Kiểm tra ly trước khi pha & trước khi xả)"
+          : "Chế độ: Giải thuật chuẩn (Kiểm tra ly tại Bước 8)"
+      );
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-selected", String(b === btn));
+        });
+        document.querySelectorAll(".tab-pane").forEach((p) => {
+          p.classList.toggle("active", p.id === `pane-${t}`);
+        });
+      });
+    });
+
+    $("copyLogBtn").addEventListener("click", () => {
+      const txt = state.logs.slice().reverse().map((l) => `[${l.time}] ${l.msg}`).join("\n");
+      navigator.clipboard?.writeText(txt).then(
+        () => showToast("Đã sao chép nhật ký!"),
+        () => showToast("Không thể sao chép tự động.")
+      );
+    });
+    $("clearLogBtn").addEventListener("click", () => {
+      state.logs = [];
+      renderLogs();
+    });
+
+    $("specModalBtn").addEventListener("click", () => { el.specModal.hidden = false; });
+    $("closeSpecModalBtn").addEventListener("click", () => { el.specModal.hidden = true; });
+    el.specModal.addEventListener("click", (e) => {
+      if (e.target === el.specModal) el.specModal.hidden = true;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !el.specModal.hidden) el.specModal.hidden = true;
+    });
+  }
+
+  function handleFlowchartNodeClick(stepNum) {
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      const active = b.dataset.tab === "algo";
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".tab-pane").forEach((p) => {
+      p.classList.toggle("active", p.id === "pane-algo");
+    });
+    const item = el.algoList.querySelector(`[data-step="${stepNum}"]`);
+    if (item) {
+      item.scrollIntoView({ behavior: "smooth", block: "center" });
+      item.style.transition = "transform 0.2s ease";
+      item.style.transform = "scale(1.02)";
+      setTimeout(() => { item.style.transform = ""; }, 260);
+    }
+  }
+
+  // Boot
+  window.CoffeeFlowchart.render(el.fcContainer, state.strictEarlyCup, handleFlowchartNodeClick);
+  bindEvents();
+  state.activeNodes = ["b1"];
+  state.stepStates[1] = "active";
+  addLog("Hệ thống khởi động (Bước 1): Nguồn OFF, chọn TẮT, đường BT • Nước: 600 ml (32°C).", "info");
+  renderAll();
+  requestAnimationFrame(tickHeater);
+})();
+  </script>
+</body>
+</html>
