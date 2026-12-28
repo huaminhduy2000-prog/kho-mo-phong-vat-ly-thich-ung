@@ -1,4 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Phỏng Máy Pha Cà Phê Tự Động — Bài Tập Thực Hành Nhóm 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+:root {
+  --bg: #f2ece2;
+  --bg-accent: #e9e0d1;
+  --surface: #fffdf9;
+  --surface-2: #f7f2ea;
+  --border: #dfd3c2;
+  --border-strong: #c8b69e;
+  --ink: #241913;
+  --ink-soft: #5c4b40;
+  --ink-muted: #847264;
+  --espresso: #2b1b13;
+  --espresso-mid: #462b1d;
+  --copper: #b86f3c;
+  --copper-soft: #f6e7d8;
+  --green: #16a34a;
+  --green-soft: #dcfce7;
+  --blue: #2563eb;
+  --blue-soft: #dbeafe;
+  --red: #dc2626;
+  --red-soft: #fee2e2;
+  --yellow: #ca8a04;
+  --yellow-bright: #facc15;
+  --yellow-soft: #fef9c3;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-card: 0 10px 30px rgba(42, 26, 16, 0.06), 0 1px 3px rgba(42, 26, 16, 0.05);
+  --shadow-sm: 0 2px 8px rgba(42, 26, 16, 0.06);
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+}
 
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 0%, #fbf7f0 0%, transparent 45%),
+    radial-gradient(circle at 92% 100%, #e7dccb 0%, transparent 45%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.app-shell {
+  max-width: 1580px;
+  margin: 0 auto;
+  padding: 10px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+/* ================= HEADER ================= */
+.topbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 18px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-text h1 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--espresso);
+  line-height: 1.2;
+}
+
+.subtitle {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.topbar-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+  transition: all 0.2s ease;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #9ca3af;
+  flex-shrink: 0;
+}
+
+.topbar-status[data-tone="running"] {
+  background: var(--blue-soft);
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+.topbar-status[data-tone="running"] .status-dot {
+  background: var(--blue);
+  animation: pulseDot 1s ease-in-out infinite;
+}
+.topbar-status[data-tone="wait"] {
+  background: var(--copper-soft);
+  border-color: #e4ba96;
+  color: #8c4a1d;
+}
+.topbar-status[data-tone="wait"] .status-dot {
+  background: var(--copper);
+  animation: pulseDot 1.2s ease-in-out infinite;
+}
+.topbar-status[data-tone="alarm-red"] {
+  background: var(--red-soft);
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+.topbar-status[data-tone="alarm-red"] .status-dot {
+  background: var(--red);
+  animation: pulseDot 0.55s ease-in-out infinite;
+}
+.topbar-status[data-tone="alarm-yellow"] {
+  background: var(--yellow-soft);
+  border-color: #fde047;
+  color: #854d0e;
+}
+.topbar-status[data-tone="alarm-yellow"] .status-dot {
+  background: var(--yellow);
+  animation: pulseDot 0.55s ease-in-out infinite;
+}
+.topbar-status[data-tone="alarm-water"] {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #075985;
+}
+.topbar-status[data-tone="alarm-water"] .status-dot {
+  background: #0284c7;
+  animation: pulseDot 0.55s ease-in-out infinite;
+}
+.topbar-status[data-tone="heating"] {
+  background: #fff7ed;
+  border-color: #fb923c;
+  color: #9a3412;
+}
+.topbar-status[data-tone="heating"] .status-dot {
+  background: #ea580c;
+  animation: pulseDot 0.65s ease-in-out infinite;
+}
+.topbar-status[data-tone="done"] {
+  background: var(--green-soft);
+  border-color: #86efac;
+  color: #15803d;
+}
+.topbar-status[data-tone="done"] .status-dot {
+  background: var(--green);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
   font-family: var(--font-mono);
   color: var(--ink-soft);
   cursor: pointer;
